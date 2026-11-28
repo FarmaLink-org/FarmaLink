@@ -16,11 +16,29 @@ export interface ServiceHealthResponse {
   timestamp: string;
 }
 
-export interface AuthProvidersResponse {
-  activeDirectoryEnabled: boolean;
-  directoryDomain: string;
-  providerType: string;
-  roles: UserRole[];
+export interface AuthenticatedUserSession {
+  token: string;
+  username: string;
+  fullName: string;
+  role: UserRole;
+  tenantId: string;
+  authSource: string;
+  expiresAt: string;
+}
+
+export interface OrganizationSessionContext {
+  role: UserRole;
+  tenantId: string;
+  scopeTitle: string;
+  allowedModules: NavSection[];
+  syncedAt: string;
+}
+
+export interface LoginResult {
+  identityUser: AuthenticatedUserSession;
+  organizationContext: OrganizationSessionContext | null;
+  identityServiceOnline: boolean;
+  organizationServiceOnline: boolean;
 }
 
 export interface KpiMetric {
@@ -54,4 +72,11 @@ export interface CampaignItem {
   benefitRule: string;
   participants: number;
   status: 'APPROVED' | 'ACTIVE' | 'CLOSED';
+}
+
+export interface AuthProvidersResponse {
+  activeDirectoryEnabled: boolean;
+  directoryDomain: string;
+  providerType: string;
+  roles: UserRole[];
 }
