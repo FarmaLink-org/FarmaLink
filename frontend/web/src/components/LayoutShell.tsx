@@ -11,18 +11,18 @@ interface LayoutShellProps {
 }
 
 const ALL_NAV_ITEMS: { id: NavSection; label: string }[] = [
-  { id: 'dashboard', label: 'Dashboard por Rol' },
-  { id: 'agreements', label: 'Convenios y Sucursales' },
-  { id: 'employees-quota', label: 'Empleados y Cupos' },
-  { id: 'consumption', label: 'Consumos y Conciliación' },
-  { id: 'campaigns', label: 'Campañas Farmacéuticas' },
-  { id: 'identity-ad', label: 'Identidad y Active Directory' }
+  { id: 'dashboard', label: 'Role-based dashboard' },
+  { id: 'agreements', label: 'Agreements & Branches' },
+  { id: 'employees-quota', label: 'Employees & Benefits' },
+  { id: 'consumption', label: 'Consumption & Reconciliation' },
+  { id: 'campaigns', label: 'Healthcare Campaigns' },
+  { id: 'identity-ad', label: 'Access Management' }
 ];
 
 const ROLE_BADGE: Record<string, string> = {
-  PHARMACY: 'Rol: Farmacia',
-  COMPANY: 'Rol: Empresa (RR.HH. / Nómina)',
-  ADMIN: 'Rol: Administrador'
+  PHARMACY: 'Role: Pharmacy',
+  COMPANY: 'Role: Company (HR / Payroll)',
+  ADMIN: 'Role: Administrator'
 };
 
 export const LayoutShell: React.FC<LayoutShellProps> = ({
@@ -49,11 +49,11 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
           <div className="fl-brand-mark">FL</div>
           <div>
             <h1 className="fl-brand-title">FarmaLink</h1>
-            <p className="fl-brand-sub">Convenios y Nómina · Web</p>
+            <p className="fl-brand-sub">Agreements & Payroll · Web</p>
           </div>
         </div>
 
-        <nav className="fl-nav" aria-label="Navegación principal">
+        <nav className="fl-nav" aria-label="Main navigation">
           {visibleNav.map((item) => (
             <button
               key={item.id}
@@ -70,7 +70,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
           <div className="fl-session-user">{session.fullName}</div>
           <div className="fl-session-meta">{session.authSource}</div>
           <button type="button" className="fl-btn-logout" onClick={onLogout}>
-            Cerrar sesión
+            Sign out
           </button>
         </div>
       </aside>
@@ -81,7 +81,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
             <button
               type="button"
               className="fl-burger-btn"
-              aria-label="Abrir menú"
+              aria-label="Open menu"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
             >
               ☰
@@ -91,7 +91,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
                 {ROLE_BADGE[session.role] || session.role}
               </strong>
               <div style={{ fontSize: '0.82rem', color: 'var(--fl-text-muted)' }}>
-                Tenant: {session.tenantId} · Usuario: {session.username}
+                Tenant: {session.tenantId} · User: {session.username}
               </div>
             </div>
           </div>

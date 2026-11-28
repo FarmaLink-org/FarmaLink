@@ -33,7 +33,10 @@ public class OrganizationSessionController {
     public ResponseEntity<OrganizationContextResponse> registerSessionContext(
             @RequestBody SessionContextRequest request
     ) {
-        String normalizedRole = request.role() == null ? "COMPANY" : request.role().trim().toUpperCase();
+        if (request == null || request.username() == null || request.username().isBlank() || request.role() == null || request.role().isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+        String normalizedRole = request.role().trim().toUpperCase();
         String tenant = (request.tenantId() == null || request.tenantId().isBlank())
                 ? "DEFAULT-TENANT"
                 : request.tenantId().trim();
@@ -42,21 +45,21 @@ public class OrganizationSessionController {
             case "PHARMACY" -> ResponseEntity.ok(new OrganizationContextResponse(
                     "PHARMACY",
                     tenant,
-                    "Operación en Sucursal y Validación de Cupos",
+                    "Branch Operations & Benefit Validation",
                     List.of("dashboard", "consumption", "campaigns"),
                     Instant.now()
             ));
             case "ADMIN" -> ResponseEntity.ok(new OrganizationContextResponse(
                     "ADMIN",
                     tenant,
-                    "Administración Global Multiempresa y Convenios",
+                    "Multi-organization Administration & Agreements",
                     List.of("dashboard", "agreements", "campaigns", "identity-ad"),
                     Instant.now()
             ));
             default -> ResponseEntity.ok(new OrganizationContextResponse(
                     "COMPANY",
                     tenant,
-                    "Gestión RR.HH., Cupos, Desvinculaciones y Conciliación de Nómina",
+                    "HR, Benefits, Employee Offboarding & Payroll Reconciliation",
                     List.of("dashboard", "employees-quota", "consumption", "campaigns"),
                     Instant.now()
             ));
