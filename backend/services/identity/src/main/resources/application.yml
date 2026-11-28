@@ -21,3 +21,8 @@ app:
     environment: ${APP_ENV:local}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  auth:
+    active-directory:
+      enabled: ${AD_ENABLED:false}
+      domain: ${AD_DOMAIN:corp.farmalink.local}
+      provider-type: ${AD_PROVIDER_TYPE:LDAP_OIDC}
