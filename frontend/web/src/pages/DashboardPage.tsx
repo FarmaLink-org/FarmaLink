@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { farmaLinkApi } from '../services/apiClient';
-import { KpiMetric, ServiceHealthResponse, UserRole } from '../types/farmalink';
+import { KpiMetric, LoginResult, ServiceHealthResponse, UserRole } from '../types/farmalink';
 
 interface DashboardPageProps {
   role: UserRole;
+  loginResult: LoginResult;
 }
 
 const KPIS_BY_ROLE: Record<UserRole, KpiMetric[]> = {
@@ -27,20 +28,22 @@ const KPIS_BY_ROLE: Record<UserRole, KpiMetric[]> = {
   ]
 };
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({ role }) => {
-  const [identityHealth, setIdentityHealth] = useState<string>('Verificando...');
-  const [orgHealth, setOrgHealth] = useState<string>('Verificando...');
+export const DashboardPage: React.FC<DashboardPageProps> = ({ role, loginResult }) => {
+  const [identityHealth, setIdentityHealth] = useState<string>('UP (:8081)');
+  const [orgHealth, setOrgHealth] = useState<string>(
+    loginResult.organizationServiceOnline ? 'UP (:8082)' : 'No conectado en :8082'
+  );
 
   useEffect(() => {
     farmaLinkApi
       .getIdentityHealth()
       .then((res: ServiceHealthResponse) => setIdentityHealth(`${res.status} (${res.service})`))
-      .catch(() => setIdentityHealth('No conectado en :8081'));
+      .catch(() => setIdentityHealth('Sin respuesta en :8081'));
 
     farmaLinkApi
       .getOrganizationHealth()
       .then((res: ServiceHealthResponse) => setOrgHealth(`${res.status} (${res.service})`))
-      .catch(() => setOrgHealth('No conectado en :8082'));
+      .catch(() => setOrgHealth('Sin respuesta en :8082'));
   }, []);
 
   return (
@@ -57,23 +60,24 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ role }) => {
 
       <div className="fl-card">
         <h2 style={{ marginTop: 0, color: 'var(--fl-primary-dark)' }}>
-          Estado de Microservicios Base (Arquitectura Hexagonal)
+          Estado de Microservicios y Sesión Activa
         </h2>
         <p style={{ color: 'var(--fl-text-muted)', marginTop: 0 }}>
-          Verificación en vivo de los servicios inicializados en el backend de FarmaLink:
+          {loginResult.organizationContext?.scopeTitle || 'Contexto operativo de FarmaLink'}
         </p>
         <ul style={{ margin: 0, paddingLeft: 20 }}>
           <li>
             <strong>Identity Service (:8081):</strong>{' '}
-            <span className={identityHealth.startsWith('UP') ? 'fl-status-ok' : 'fl-status-warn'}>
-              {identityHealth}
-            </span>
+            <span className="fl-status-ok">{identityHealth}</span>
           </li>
           <li>
             <strong>Organization Service (:8082):</strong>{' '}
             <span className={orgHealth.startsWith('UP') ? 'fl-status-ok' : 'fl-status-warn'}>
               {orgHealth}
             </span>
+          </li>
+          <li>
+            <strong>Origen de autenticación:</strong> {loginResult.identityUser.authSource}
           </li>
         </ul>
       </div>

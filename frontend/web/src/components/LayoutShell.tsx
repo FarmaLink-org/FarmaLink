@@ -1,16 +1,16 @@
-import React from 'react';
-import { NavSection, UserRole } from '../types/farmalink';
-import { RoleSelector } from './RoleSelector';
+import React, { useState } from 'react';
+import { AuthenticatedUserSession, NavSection } from '../types/farmalink';
 
 interface LayoutShellProps {
+  session: AuthenticatedUserSession;
+  allowedSections: NavSection[];
   activeSection: NavSection;
   onNavigate: (section: NavSection) => void;
-  selectedRole: UserRole;
-  onSelectRole: (role: UserRole) => void;
+  onLogout: () => void;
   children: React.ReactNode;
 }
 
-const NAV_ITEMS: { id: NavSection; label: string }[] = [
+const ALL_NAV_ITEMS: { id: NavSection; label: string }[] = [
   { id: 'dashboard', label: 'Dashboard por Rol' },
   { id: 'agreements', label: 'Convenios y Sucursales' },
   { id: 'employees-quota', label: 'Empleados y Cupos' },
@@ -19,16 +19,32 @@ const NAV_ITEMS: { id: NavSection; label: string }[] = [
   { id: 'identity-ad', label: 'Identidad y Active Directory' }
 ];
 
+const ROLE_BADGE: Record<string, string> = {
+  PHARMACY: 'Rol: Farmacia',
+  COMPANY: 'Rol: Empresa (RR.HH. / Nómina)',
+  ADMIN: 'Rol: Administrador'
+};
+
 export const LayoutShell: React.FC<LayoutShellProps> = ({
+  session,
+  allowedSections,
   activeSection,
   onNavigate,
-  selectedRole,
-  onSelectRole,
+  onLogout,
   children
 }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const visibleNav = ALL_NAV_ITEMS.filter((item) => allowedSections.includes(item.id));
+
+  const handleSelectSection = (sec: NavSection) => {
+    onNavigate(sec);
+    setMobileMenuOpen(false);
+  };
+
   return (
     <div className="fl-app">
-      <aside className="fl-sidebar">
+      <aside className={`fl-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="fl-brand">
           <div className="fl-brand-mark">FL</div>
           <div>
@@ -38,30 +54,47 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
         </div>
 
         <nav className="fl-nav" aria-label="Navegación principal">
-          {NAV_ITEMS.map((item) => (
+          {visibleNav.map((item) => (
             <button
               key={item.id}
               type="button"
               className={`fl-nav-btn ${activeSection === item.id ? 'active' : ''}`}
-              onClick={() => onNavigate(item.id)}
+              onClick={() => handleSelectSection(item.id)}
             >
               {item.label}
             </button>
           ))}
         </nav>
+
+        <div className="fl-session-box">
+          <div className="fl-session-user">{session.fullName}</div>
+          <div className="fl-session-meta">{session.authSource}</div>
+          <button type="button" className="fl-btn-logout" onClick={onLogout}>
+            Cerrar sesión
+          </button>
+        </div>
       </aside>
 
       <main className="fl-main">
         <header className="fl-topbar">
-          <div>
-            <strong style={{ color: 'var(--fl-primary-dark)' }}>
-              Plataforma Multiempresa de Beneficios Farmacéuticos
-            </strong>
-            <div style={{ fontSize: '0.82rem', color: 'var(--fl-text-muted)' }}>
-              Aislamiento por rol y trazabilidad de consumo para descuento en rol de pagos
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <button
+              type="button"
+              className="fl-burger-btn"
+              aria-label="Abrir menú"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+            >
+              ☰
+            </button>
+            <div>
+              <strong style={{ color: 'var(--fl-primary-dark)' }}>
+                {ROLE_BADGE[session.role] || session.role}
+              </strong>
+              <div style={{ fontSize: '0.82rem', color: 'var(--fl-text-muted)' }}>
+                Tenant: {session.tenantId} · Usuario: {session.username}
+              </div>
             </div>
           </div>
-          <RoleSelector selectedRole={selectedRole} onSelectRole={onSelectRole} />
         </header>
 
         {children}
