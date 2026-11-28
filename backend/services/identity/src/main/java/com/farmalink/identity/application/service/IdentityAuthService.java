@@ -12,6 +12,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.security.SecureRandom;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 
 public class IdentityAuthService implements AuthenticateUserUseCase {
 
@@ -52,6 +55,9 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
     );
 
     private final ActiveDirectoryPort activeDirectoryPort;
+    private record RegisteredAccount(String email, String passwordHash, String fullName, String role, String tenantId) {}
+
+    private final Map<String, RegisteredAccount> registeredAccounts = new ConcurrentHashMap<>();
     private final Map<String, AuthenticatedUser> activeSessions = new ConcurrentHashMap<>();
 
     public IdentityAuthService(ActiveDirectoryPort activeDirectoryPort) {
@@ -71,6 +77,12 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
 
         String cleanId = identifier.trim().toLowerCase();
 
+        RegisteredAccount registered = registeredAccounts.get(cleanId);
+        if (registered != null) {
+            if (!passwordMatches(password, registered.passwordHash())) throw new SecurityException("Invalid credentials");
+            return createSession(registered.email(), registered.fullName(), registered.role(), registered.tenantId(), "LOCAL_IDENTITY");
+        }
+
         Optional<DemoAccount> matched = ACCOUNTS.stream()
                 .filter(acc -> acc.email().equalsIgnoreCase(cleanId) || acc.username().equalsIgnoreCase(cleanId))
                 .findFirst();
@@ -78,7 +90,7 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
         if (matched.isPresent()) {
             DemoAccount acc = matched.get();
             if (!acc.password().equals(password)) {
-                throw new SecurityException("Contraseña inválida");
+                throw new SecurityException("Invalid password");
             }
             return createSession(
                     acc.username(),
@@ -103,7 +115,48 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
             );
         }
 
-        throw new SecurityException("Usuario no encontrado o no autorizado");
+        throw new SecurityException("User not found or not authorized");
+    }
+
+
+    public AuthenticatedUser register(String fullName, String email, String password, String role, String organizationName) {
+        if (fullName == null || fullName.isBlank() || email == null || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$") || password == null || password.length() < 8) {
+            throw new IllegalArgumentException("Enter a valid name and email. Password must contain at least 8 characters.");
+        }
+        String cleanEmail = email.trim().toLowerCase();
+        if (registeredAccounts.containsKey(cleanEmail) || ACCOUNTS.stream().anyMatch(a -> a.email().equalsIgnoreCase(cleanEmail))) {
+            throw new IllegalArgumentException("An account with this email already exists.");
+        }
+        String normalizedRole = normalizeRole(role);
+        if (!normalizedRole.equals("COMPANY") && !normalizedRole.equals("PHARMACY")) normalizedRole = "COMPANY";
+        String tenantId = (normalizedRole.equals("PHARMACY") ? "PHARM-" : "COMP-") + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        String displayName = fullName.trim() + (organizationName == null || organizationName.isBlank() ? "" : " · " + organizationName.trim());
+        RegisteredAccount account = new RegisteredAccount(cleanEmail, hash(password), displayName, normalizedRole, tenantId);
+        registeredAccounts.put(cleanEmail, account);
+        return createSession(cleanEmail, displayName, normalizedRole, tenantId, "LOCAL_IDENTITY");
+    }
+
+    private String hash(String value) {
+        try {
+            byte[] salt = new byte[16];
+            new SecureRandom().nextBytes(salt);
+            PBEKeySpec spec = new PBEKeySpec(value.toCharArray(), salt, 120_000, 256);
+            byte[] derived = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+            spec.clearPassword();
+            return Base64.getEncoder().encodeToString(salt) + ":" + Base64.getEncoder().encodeToString(derived);
+        } catch (Exception ex) { throw new IllegalStateException("Password hashing unavailable", ex); }
+    }
+
+    private boolean passwordMatches(String value, String stored) {
+        try {
+            String[] parts = stored.split(":", 2);
+            byte[] salt = Base64.getDecoder().decode(parts[0]);
+            byte[] expected = Base64.getDecoder().decode(parts[1]);
+            PBEKeySpec spec = new PBEKeySpec(value.toCharArray(), salt, 120_000, expected.length * 8);
+            byte[] actual = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+            spec.clearPassword();
+            return java.security.MessageDigest.isEqual(expected, actual);
+        } catch (Exception ex) { return false; }
     }
 
     @Override

@@ -62,7 +62,7 @@ public class AuthController {
                         .status(HttpStatus.UNAUTHORIZED)
                         .body(Map.of(
                                 "error",
-                                "Sesión inválida o expirada"
+                                "Session is invalid or has expired"
                         )));
     }
 

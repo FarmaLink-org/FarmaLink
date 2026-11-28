@@ -1,82 +1,89 @@
-import React, { useMemo, useState } from 'react';
-import { LayoutShell } from './components/LayoutShell';
-import { farmaLinkApi } from './services/apiClient';
-import { AgreementsPage } from './pages/AgreementsPage';
-import { CampaignsPage } from './pages/CampaignsPage';
-import { ConsumptionReconciliationPage } from './pages/ConsumptionReconciliationPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { EmployeesQuotaPage } from './pages/EmployeesQuotaPage';
-import { IdentityDirectoryPage } from './pages/IdentityDirectoryPage';
+import React from 'react';
+import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { ShieldAlert, Compass } from 'lucide-react';
+import { AuthProvider, useAuth } from './auth/AuthContext';
+import { ToastProvider } from './components/ui/Toast';
+import { AppShell } from './components/layout/AppShell';
+import { EmptyState, Button } from './components/ui/Primitives';
+import { MODULES } from './config/modules';
+import type { NavSection } from './types/farmalink';
 import { LoginPage } from './pages/LoginPage';
-import { LoginResult, NavSection, UserRole } from './types/farmalink';
+import { DashboardPage } from './pages/DashboardPage';
+import { AgreementsPage } from './pages/AgreementsPage';
+import { EmployeesQuotaPage } from './pages/EmployeesQuotaPage';
+import { ConsumptionReconciliationPage } from './pages/ConsumptionReconciliationPage';
+import { CampaignsPage } from './pages/CampaignsPage';
+import { CatalogPage } from './pages/CatalogPage';
+import { ReportsPage } from './pages/ReportsPage';
+import { LogoMark } from './components/layout/Logo';
 
-const ROLE_MODULES: Record<UserRole, NavSection[]> = {
-  PHARMACY: ['dashboard', 'consumption', 'campaigns'],
-  COMPANY: ['dashboard', 'employees-quota', 'consumption', 'campaigns'],
-  ADMIN: ['dashboard', 'agreements', 'campaigns', 'identity-ad']
+/** Protección de rutas: solo se renderiza el módulo si el rol (Organization + extras mock) lo permite. */
+const Guard: React.FC<{ module: NavSection; children: React.ReactNode }> = ({ module, children }) => {
+  const { allowedModules } = useAuth();
+  if (!allowedModules.includes(module)) {
+    return (
+      <EmptyState
+        icon={<ShieldAlert size={28} />}
+        title="Access restricted"
+        message="Your account does not have permission to access this page. Contact your administrator if you need access."
+        action={<Link to="/dashboard"><Button variant="secondary">Back to Dashboard</Button></Link>}
+      />
+    );
+  }
+  return <>{children}</>;
 };
 
-export const App: React.FC = () => {
-  const [loginResult, setLoginResult] = useState<LoginResult | null>(null);
-  const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
+const NotFound: React.FC = () => (
+  <EmptyState icon={<Compass size={28} />} title="Page not found" message="The page you are looking for does not exist or has been moved." action={<Link to="/dashboard"><Button variant="secondary">Go to Dashboard</Button></Link>} />
+);
 
-  const allowedSections = useMemo<NavSection[]>(() => {
-    if (!loginResult) return ['dashboard'];
-    const fromOrg = loginResult.organizationContext?.allowedModules;
-    if (fromOrg && fromOrg.length > 0) return fromOrg;
-    return ROLE_MODULES[loginResult.identityUser.role];
-  }, [loginResult]);
+const PAGES: Record<NavSection, React.ReactNode> = {
+  dashboard: <DashboardPage />,
+  consumption: <ConsumptionReconciliationPage />,
+  'employees-quota': <EmployeesQuotaPage />,
+  catalog: <CatalogPage />,
+  campaigns: <CampaignsPage />,
+  agreements: <AgreementsPage />,
+  reports: <ReportsPage />
+};
 
-  const handleLoginSuccess = (result: LoginResult) => {
-    setLoginResult(result);
-    setActiveSection('dashboard');
-  };
+const AppRoutes: React.FC = () => {
+  const { session, restoring } = useAuth();
 
-  const handleLogout = async () => {
-    if (loginResult) {
-      await farmaLinkApi.logout(loginResult.identityUser.token);
-    }
-    setLoginResult(null);
-    setActiveSection('dashboard');
-  };
-
-  if (!loginResult) {
-    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+  if (restoring) {
+    return (
+      <div className="fl-splash" role="status">
+        <div>
+          <div className="fl-brand-mark" style={{ width: 52, height: 52 }}><LogoMark size={28} /></div>
+          <span className="fl-spinner dark" style={{ width: 24, height: 24 }} />
+          <span>Verifying your session…</span>
+        </div>
+      </div>
+    );
   }
-
-  const role = loginResult.identityUser.role;
-  const safeSection = allowedSections.includes(activeSection) ? activeSection : 'dashboard';
-
-  const renderSection = () => {
-    switch (safeSection) {
-      case 'dashboard':
-        return <DashboardPage role={role} loginResult={loginResult} />;
-      case 'agreements':
-        return <AgreementsPage />;
-      case 'employees-quota':
-        return <EmployeesQuotaPage />;
-      case 'consumption':
-        return <ConsumptionReconciliationPage role={role} />;
-      case 'campaigns':
-        return <CampaignsPage />;
-      case 'identity-ad':
-        return <IdentityDirectoryPage />;
-      default:
-        return <DashboardPage role={role} loginResult={loginResult} />;
-    }
-  };
+  if (!session) return <LoginPage />;
 
   return (
-    <LayoutShell
-      session={loginResult.identityUser}
-      allowedSections={allowedSections}
-      activeSection={safeSection}
-      onNavigate={setActiveSection}
-      onLogout={handleLogout}
-    >
-      {renderSection()}
-    </LayoutShell>
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        {MODULES.map((m) => (
+          <Route key={m.id} path={m.path} element={<Guard module={m.id}>{PAGES[m.id]}</Guard>} />
+        ))}
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   );
 };
+
+export const App: React.FC = () => (
+  <AuthProvider>
+    <ToastProvider>
+      <HashRouter>
+        <AppRoutes />
+      </HashRouter>
+    </ToastProvider>
+  </AuthProvider>
+);
 
 export default App;

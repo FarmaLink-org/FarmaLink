@@ -25,7 +25,7 @@ public class HexagonalWiringConfig {
     }
 
     @Bean
-    public AuthenticateUserUseCase authenticateUserUseCase(ActiveDirectoryPort activeDirectoryPort) {
+    public IdentityAuthService authenticateUserUseCase(ActiveDirectoryPort activeDirectoryPort) {
         return new IdentityAuthService(activeDirectoryPort);
     }
 }
