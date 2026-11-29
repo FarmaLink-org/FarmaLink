@@ -78,7 +78,7 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
                     user.getEmail(),
                     user.getFullName(),
                     primaryRole,
-                    user.getOrganizationId().toString(),
+                    user.getOrganizationId(),
                     source
             );
         }
@@ -127,7 +127,7 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
                 ? baseUsername + "_" + UUID.randomUUID().toString().substring(0, 6)
                 : baseUsername;
 
-        UUID orgId = UUID.randomUUID();
+        String orgId = UUID.randomUUID().toString();
         String displayName = fullName.trim()
                 + (organizationName == null || organizationName.isBlank() ? "" : " · " + organizationName.trim());
 
@@ -143,7 +143,7 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
         entity.setRoles(Set.of(roleEntity));
 
         userRepository.save(entity);
-        return createSession(cleanEmail, displayName, normalizedRole, orgId.toString(), "LOCAL_IDENTITY");
+        return createSession(cleanEmail, displayName, normalizedRole, orgId, "LOCAL_IDENTITY");
     }
 
     private String hash(String value) {
