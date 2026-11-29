@@ -4,6 +4,16 @@ server:
 spring:
   application:
     name: organization-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/farmalink_organization}
+    username: ${SPRING_DATASOURCE_USERNAME:farmalink}
+    password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: organization
 
 management:
   endpoints:
