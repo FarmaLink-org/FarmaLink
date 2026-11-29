@@ -3,68 +3,45 @@ package com.farmalink.identity.application.service;
 import com.farmalink.identity.domain.model.AuthenticatedUser;
 import com.farmalink.identity.domain.port.in.AuthenticateUserUseCase;
 import com.farmalink.identity.domain.port.out.ActiveDirectoryPort;
+import com.farmalink.identity.infrastructure.adapter.out.persistence.RoleEntity;
+import com.farmalink.identity.infrastructure.adapter.out.persistence.RoleRepository;
+import com.farmalink.identity.infrastructure.adapter.out.persistence.UserEntity;
+import com.farmalink.identity.infrastructure.adapter.out.persistence.UserRepository;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.security.SecureRandom;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+@Service
 public class IdentityAuthService implements AuthenticateUserUseCase {
 
-    private record DemoAccount(
-            String email,
-            String username,
-            String password,
-            String fullName,
-            String role,
-            String tenantId
-    ) {}
-
-    private static final List<DemoAccount> ACCOUNTS = List.of(
-            new DemoAccount(
-                    "farmacia@farmalink.local",
-                    "botica.central",
-                    "Farma2026!",
-                    "Valeria Andrade · Boticas Salud Central",
-                    "PHARMACY",
-                    "PHARM-001"
-            ),
-            new DemoAccount(
-                    "rrhh@empresa.local",
-                    "nomina.andina",
-                    "Empresa2026!",
-                    "Carlos Zambrano · RR.HH. Andina Corporativa",
-                    "COMPANY",
-                    "COMP-001"
-            ),
-            new DemoAccount(
-                    "admin@farmalink.local",
-                    "admin.plataforma",
-                    "Admin2026!",
-                    "Vanessa Heredia · Administración FarmaLink",
-                    "ADMIN",
-                    "SYS-ADMIN"
-            )
-    );
-
     private final ActiveDirectoryPort activeDirectoryPort;
-    private record RegisteredAccount(String email, String passwordHash, String fullName, String role, String tenantId) {}
-
-    private final Map<String, RegisteredAccount> registeredAccounts = new ConcurrentHashMap<>();
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final Map<String, AuthenticatedUser> activeSessions = new ConcurrentHashMap<>();
 
-    public IdentityAuthService(ActiveDirectoryPort activeDirectoryPort) {
+    public IdentityAuthService(
+            ActiveDirectoryPort activeDirectoryPort,
+            UserRepository userRepository,
+            RoleRepository roleRepository
+    ) {
         this.activeDirectoryPort = activeDirectoryPort;
+        this.userRepository = userRepository;
+        this.roleRepository = roleRepository;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AuthenticatedUser login(
             String identifier,
             String password,
@@ -77,31 +54,35 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
 
         String cleanId = identifier.trim().toLowerCase();
 
-        RegisteredAccount registered = registeredAccounts.get(cleanId);
-        if (registered != null) {
-            if (!passwordMatches(password, registered.passwordHash())) throw new SecurityException("Invalid credentials");
-            return createSession(registered.email(), registered.fullName(), registered.role(), registered.tenantId(), "LOCAL_IDENTITY");
-        }
+        Optional<UserEntity> found = userRepository.findByEmailIgnoreCaseOrUsernameIgnoreCase(cleanId, cleanId);
+        if (found.isPresent()) {
+            UserEntity user = found.get();
+            if (!user.isActive()) {
+                throw new SecurityException("User account is inactive");
+            }
+            String primaryRole = user.getRoles().stream()
+                    .map(RoleEntity::getCode)
+                    .findFirst()
+                    .orElse("COMPANY");
 
-        Optional<DemoAccount> matched = ACCOUNTS.stream()
-                .filter(acc -> acc.email().equalsIgnoreCase(cleanId) || acc.username().equalsIgnoreCase(cleanId))
-                .findFirst();
-
-        if (matched.isPresent()) {
-            DemoAccount acc = matched.get();
-            if (!acc.password().equals(password)) {
+            boolean isAdUser = useActiveDirectory || "ACTIVE_DIRECTORY".equalsIgnoreCase(user.getAuthProvider());
+            if (!isAdUser && !passwordMatches(password, user.getPasswordHash())) {
                 throw new SecurityException("Invalid password");
             }
+
+            String source = isAdUser
+                    ? "ACTIVE_DIRECTORY (" + activeDirectoryPort.getDirectoryDomain() + ")"
+                    : "LOCAL_IDENTITY";
+
             return createSession(
-                    acc.username(),
-                    acc.fullName(),
-                    acc.role(),
-                    acc.tenantId(),
-                    useActiveDirectory ? "ACTIVE_DIRECTORY (" + activeDirectoryPort.getDirectoryDomain() + ")" : "LOCAL_IDENTITY"
+                    user.getEmail(),
+                    user.getFullName(),
+                    primaryRole,
+                    user.getOrganizationId(),
+                    source
             );
         }
 
-        // Soporte de autenticación corporativa simulada vía Active Directory para usuarios del dominio
         if (useActiveDirectory && cleanId.contains("@")) {
             String normalizedRole = normalizeRole(requestedRole);
             String domainPart = cleanId.substring(cleanId.indexOf('@') + 1);
@@ -110,7 +91,7 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
                     cleanId,
                     capitalizeWords(displayName) + " (" + domainPart + ")",
                     normalizedRole,
-                    "AD-" + normalizedRole,
+                    "00000000-0000-0000-0000-000000000001",
                     "ACTIVE_DIRECTORY (" + domainPart + ")"
             );
         }
@@ -118,22 +99,51 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
         throw new SecurityException("User not found or not authorized");
     }
 
-
+    @Transactional
     public AuthenticatedUser register(String fullName, String email, String password, String role, String organizationName) {
-        if (fullName == null || fullName.isBlank() || email == null || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$") || password == null || password.length() < 8) {
+        if (fullName == null || fullName.isBlank()
+                || email == null || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+                || password == null || password.length() < 8) {
             throw new IllegalArgumentException("Enter a valid name and email. Password must contain at least 8 characters.");
         }
         String cleanEmail = email.trim().toLowerCase();
-        if (registeredAccounts.containsKey(cleanEmail) || ACCOUNTS.stream().anyMatch(a -> a.email().equalsIgnoreCase(cleanEmail))) {
+        if (userRepository.existsByEmailIgnoreCase(cleanEmail)) {
             throw new IllegalArgumentException("An account with this email already exists.");
         }
+
         String normalizedRole = normalizeRole(role);
-        if (!normalizedRole.equals("COMPANY") && !normalizedRole.equals("PHARMACY")) normalizedRole = "COMPANY";
-        String tenantId = (normalizedRole.equals("PHARMACY") ? "PHARM-" : "COMP-") + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        String displayName = fullName.trim() + (organizationName == null || organizationName.isBlank() ? "" : " · " + organizationName.trim());
-        RegisteredAccount account = new RegisteredAccount(cleanEmail, hash(password), displayName, normalizedRole, tenantId);
-        registeredAccounts.put(cleanEmail, account);
-        return createSession(cleanEmail, displayName, normalizedRole, tenantId, "LOCAL_IDENTITY");
+        if (!normalizedRole.equals("COMPANY") && !normalizedRole.equals("PHARMACY")) {
+            normalizedRole = "COMPANY";
+        }
+
+        RoleEntity roleEntity = roleRepository.findByCodeIgnoreCase(normalizedRole)
+                .orElseThrow(() -> new IllegalStateException("Role not configured: " + role));
+
+        String baseUsername = cleanEmail.substring(0, cleanEmail.indexOf('@')).replaceAll("[^a-z0-9._-]", "");
+        if (baseUsername.isBlank()) {
+            baseUsername = "user";
+        }
+        String uniqueUsername = userRepository.existsByUsernameIgnoreCase(baseUsername)
+                ? baseUsername + "_" + UUID.randomUUID().toString().substring(0, 6)
+                : baseUsername;
+
+        String orgId = UUID.randomUUID().toString();
+        String displayName = fullName.trim()
+                + (organizationName == null || organizationName.isBlank() ? "" : " · " + organizationName.trim());
+
+        UserEntity entity = new UserEntity();
+        entity.setId(UUID.randomUUID());
+        entity.setUsername(uniqueUsername);
+        entity.setEmail(cleanEmail);
+        entity.setPasswordHash(hash(password));
+        entity.setFullName(displayName);
+        entity.setOrganizationId(orgId);
+        entity.setAuthProvider("LOCAL");
+        entity.setActive(true);
+        entity.setRoles(Set.of(roleEntity));
+
+        userRepository.save(entity);
+        return createSession(cleanEmail, displayName, normalizedRole, orgId, "LOCAL_IDENTITY");
     }
 
     private String hash(String value) {
@@ -144,10 +154,15 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
             byte[] derived = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
             spec.clearPassword();
             return Base64.getEncoder().encodeToString(salt) + ":" + Base64.getEncoder().encodeToString(derived);
-        } catch (Exception ex) { throw new IllegalStateException("Password hashing unavailable", ex); }
+        } catch (Exception ex) {
+            throw new IllegalStateException("Password hashing unavailable", ex);
+        }
     }
 
     private boolean passwordMatches(String value, String stored) {
+        if (stored == null || !stored.contains(":")) {
+            return false;
+        }
         try {
             String[] parts = stored.split(":", 2);
             byte[] salt = Base64.getDecoder().decode(parts[0]);
@@ -156,7 +171,9 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
             byte[] actual = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
             spec.clearPassword();
             return java.security.MessageDigest.isEqual(expected, actual);
-        } catch (Exception ex) { return false; }
+        } catch (Exception ex) {
+            return false;
+        }
     }
 
     @Override
