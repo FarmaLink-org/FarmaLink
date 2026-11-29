@@ -36,10 +36,63 @@ export const AppShell: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
+  const [remoteOrgName, setRemoteOrgName] = useState<string | null>(null);
   const bellRef = useOutsideClose(bellOpen, () => setBellOpen(false));
   const userRef = useOutsideClose(userOpen, () => setUserOpen(false));
 
   useEffect(() => setMobileOpen(false), [location.pathname]);
+
+  const notifs = useMockQuery(() => (scope ? mockApi.notifications(scope) : []), [scope?.tenantId, scope?.role]);
+
+  const db = getDb();
+  const orgName = !scope
+    ? undefined
+    : scope.role === 'COMPANY'
+    ? db.companies.find((c) => c.id === scope.tenantId)?.name
+    : scope.role === 'PHARMACY'
+    ? db.pharmacies.find((p) => p.id === scope.tenantId)?.name
+    : 'Administration FarmaLink';
+
+  useEffect(() => {
+    if (!scope || orgName) {
+      setRemoteOrgName(null);
+      return;
+    }
+
+    let cancelled = false;
+    const url =
+      scope.role === 'COMPANY'
+        ? 'http://localhost:8082/api/v1/organizations/companies'
+        : scope.role === 'PHARMACY'
+        ? 'http://localhost:8082/api/v1/organizations/pharmacies'
+        : null;
+
+    if (!url) return;
+
+    fetch(url)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const item = Array.isArray(data)
+          ? data.find((row) => String(row.id) === String(scope.tenantId))
+          : data;
+        const resolved =
+          item?.tradeName ??
+          item?.trade_name ??
+          item?.name ??
+          item?.legalName ??
+          item?.legal_name ??
+          null;
+        setRemoteOrgName(resolved);
+      })
+      .catch(() => {
+        if (!cancelled) setRemoteOrgName(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [scope?.tenantId, scope?.role, orgName]);
 
   const handleSignOut = () => {
     setMobileOpen(false);
@@ -48,14 +101,8 @@ export const AppShell: React.FC = () => {
     void signOut();
   };
 
-  const notifs = useMockQuery(() => (scope ? mockApi.notifications(scope) : []), [scope?.tenantId, scope?.role]);
-
   if (!session || !scope) return null;
   const u = session.identityUser;
-  const db = getDb();
-  const orgName = scope.role === 'COMPANY' ? db.companies.find((c) => c.id === scope.tenantId)?.name
-    : scope.role === 'PHARMACY' ? db.pharmacies.find((p) => p.id === scope.tenantId)?.name
-    : 'Administration FarmaLink';
   const visible = MODULES.filter((m) => allowedModules.includes(m.id));
   const groups = (['Overview', 'Operations', 'Administration'] as const).map((g) => ({ g, items: visible.filter((m) => m.group === g) })).filter((x) => x.items.length);
   const count = notifs.data?.length ?? 0;
@@ -102,7 +149,7 @@ export const AppShell: React.FC = () => {
           <div className="fl-topbar-left">
             <button type="button" className="fl-icon-btn fl-burger" aria-label="Open menu" onClick={() => setMobileOpen((v) => !v)}><Menu size={20} /></button>
             <div className="fl-org-chip">
-              <strong>{orgName ?? u.tenantId}</strong>
+              <strong>{orgName ?? remoteOrgName ?? u.tenantId}</strong>
               <span>{session.organizationContext?.scopeTitle ?? ROLE_LABEL[u.role]}</span>
             </div>
           </div>
