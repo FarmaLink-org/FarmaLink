@@ -1,4 +1,4 @@
-﻿INSERT INTO identity.roles (id, code, name) VALUES
+INSERT INTO identity.roles (id, code, name) VALUES
     ('11111111-1111-1111-1111-111111111101', 'PHARMACY', 'Farmacia'),
     ('11111111-1111-1111-1111-111111111102', 'COMPANY', 'Empresa / RR.HH.'),
     ('11111111-1111-1111-1111-111111111103', 'ADMIN', 'Administrador')
@@ -43,10 +43,10 @@ DELETE FROM identity.users WHERE id IN (
 );
 
 INSERT INTO identity.users (id, username, email, password_hash, full_name, organization_id, auth_provider, active) VALUES
-    ('33333333-3333-3333-3333-333333333301', 'saludcentral', 'saludcentral@farmalink.ec', 'pbkdf2$demo_saludcentral_2026', 'Boticas Salud Central', '44444444-4444-4444-4444-444444444401', 'LOCAL', TRUE),
-    ('33333333-3333-3333-3333-333333333302', 'farmanorte', 'farmanorte@farmalink.ec', 'pbkdf2$demo_farmanorte_2026', 'FarmaNorte', '44444444-4444-4444-4444-444444444402', 'LOCAL', TRUE),
-    ('33333333-3333-3333-3333-333333333303', 'andinacorporativa', 'andinacorporativa@farmalink.ec', 'pbkdf2$demo_andina_2026', 'Andina Corporativa', '55555555-5555-5555-5555-555555555501', 'LOCAL', TRUE),
-    ('33333333-3333-3333-3333-333333333304', 'logivalle', 'logivalle@farmalink.ec', 'pbkdf2$demo_logivalle_2026', 'LogiValle', '55555555-5555-5555-5555-555555555502', 'LOCAL', TRUE),
+    ('33333333-3333-3333-3333-333333333301', 'saludcentral', 'saludcentral@farmalink.ec', 'ySmlGhHUVU1EuwDKtWLcbw==:PLXfCSyJuqX7IcPVkk3kYjiHU1YlZVi6h98aeyUZfN0=', 'Boticas Salud Central', '44444444-4444-4444-4444-444444444401', 'LOCAL', TRUE),
+    ('33333333-3333-3333-3333-333333333302', 'farmanorte', 'farmanorte@farmalink.ec', 'U/DM47PIJ4eGUequl96/UA==:8ueYKPrlEznn/UQX1RE8xgeeThwaNJe3QgslCMHBBkM=', 'FarmaNorte', '44444444-4444-4444-4444-444444444402', 'LOCAL', TRUE),
+    ('33333333-3333-3333-3333-333333333303', 'andinacorporativa', 'andinacorporativa@farmalink.ec', '4HsIKOeit41eSBZueLEe4A==:1sAg6PV1kDjfgfpBdNWbxKV1UpQW7SIU1WeMoSVeHc8=', 'Andina Corporativa', '55555555-5555-5555-5555-555555555501', 'LOCAL', TRUE),
+    ('33333333-3333-3333-3333-333333333304', 'logivalle', 'logivalle@farmalink.ec', 'cjEeezH4EQq7ndPTw0vAQg==:5mWq17O/mL0VXBKfPPFco7/Em8x6G5I9nac2NKG04zY=', 'LogiValle', '55555555-5555-5555-5555-555555555502', 'LOCAL', TRUE),
     ('33333333-3333-3333-3333-333333333305', 'admin', 'admin@farmalink.ec', 'pbkdf2$demo_admin_2026', 'Administrador FarmaLink', '00000000-0000-0000-0000-000000000001', 'ACTIVE_DIRECTORY', TRUE)
 ON CONFLICT (username) DO NOTHING;
 
