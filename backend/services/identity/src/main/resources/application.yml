@@ -5,7 +5,7 @@ spring:
   application:
     name: identity-service
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/farmalink_identity}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/farmalink_identity}
     username: ${SPRING_DATASOURCE_USERNAME:farmalink}
     password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
   jpa:
