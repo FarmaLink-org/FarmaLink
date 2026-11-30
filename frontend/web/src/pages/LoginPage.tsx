@@ -1,11 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Eye, EyeOff, Handshake, Stethoscope, Wallet, ArrowRight, Check, ShieldCheck, LockKeyhole, Mail, Building2, UserRound } from 'lucide-react';
 import { farmaLinkApi } from '../services/apiClient';
 import { useAuth } from '../auth/AuthContext';
 import { Alert, Button } from '../components/ui/Primitives';
 import { LogoMark } from '../components/layout/Logo';
 
-type Svc = 'checking' | 'on' | 'off';
 type Mode = 'login' | 'register';
 type PasswordRule = { label: string; test: (value: string) => boolean };
 
@@ -29,16 +28,9 @@ export const LoginPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [identityUp, setIdentityUp] = useState<Svc>('checking');
-  const [orgUp, setOrgUp] = useState<Svc>('checking');
-
   const passwordChecks = useMemo(() => passwordRules.map(rule => ({ ...rule, valid: rule.test(password) })), [password]);
   const passwordIsValid = passwordChecks.every(rule => rule.valid);
 
-  useEffect(() => {
-    farmaLinkApi.getIdentityHealth().then(() => setIdentityUp('on')).catch(() => setIdentityUp('off'));
-    farmaLinkApi.getOrganizationHealth().then(() => setOrgUp('on')).catch(() => setOrgUp('off'));
-  }, []);
 
   const validate = () => {
     const next: Record<string, string> = {};
@@ -82,7 +74,6 @@ export const LoginPage: React.FC = () => {
     setFieldErrors(current => ({ ...current, [key]: '' }));
     setError(null);
   };
-  const dot = (status: Svc) => status === 'on' ? 'on' : status === 'off' ? 'off' : '';
 
   return (
     <div className="fl-login">
