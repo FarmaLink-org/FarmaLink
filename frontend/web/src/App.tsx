@@ -44,6 +44,13 @@ const PAGES: Record<NavSection, React.ReactNode> = {
   catalog: <CatalogPage />,
   campaigns: <CampaignsPage />,
   agreements: <AgreementsPage />,
+  'identity-ad': (
+    <EmptyState
+      icon={<ShieldAlert size={28} />}
+      title="Access Management"
+      message="Identity and Active Directory management is not available yet."
+    />
+  ),
   reports: <ReportsPage />
 };
 
