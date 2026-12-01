@@ -37,7 +37,7 @@ ios/Pods/
 
 # Electron
 release/
-out/
+/frontend/desktop/out/
 electron-builder.yml
 
 # Java / Gradle
