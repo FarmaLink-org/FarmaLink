@@ -1,0 +1,26 @@
+﻿FROM gradle:8.10-jdk21 AS builder
+
+WORKDIR /app
+
+COPY settings.gradle build.gradle ./
+COPY src ./src
+
+RUN gradle --no-daemon clean bootJar
+
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+RUN groupadd --system spring && useradd --system --gid spring spring
+
+COPY --from=builder /app/build/libs/ /tmp/libs/
+RUN sh -c 'JAR=$(ls /tmp/libs/*.jar | grep -v -- "-plain\.jar$" | head -n 1) && cp "$JAR" /app/app.jar && rm -rf /tmp/libs && chown spring:spring /app/app.jar'
+
+USER spring
+
+EXPOSE 8081
+
+ENV SERVER_PORT=8081
+ENV JAVA_OPTS=""
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
