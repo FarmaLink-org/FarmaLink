@@ -1,0 +1,174 @@
+﻿name: Deploy FarmaLink Backend - Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  APP_ENV: production
+
+jobs:
+  build-and-deploy-production:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Run unit tests (Identity & Organization)
+        run: |
+          gradle --no-daemon -p backend/services/identity test
+          gradle --no-daemon -p backend/services/organization test
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push container images to ECR
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          IDENTITY_URI="$REGISTRY/${{ vars.ECR_IDENTITY_REPO }}:$IMAGE_TAG"
+          ORG_URI="$REGISTRY/${{ vars.ECR_ORGANIZATION_REPO }}:$IMAGE_TAG"
+
+          docker build -f backend/services/identity/dockerfile -t "$IDENTITY_URI" backend/services/identity
+          docker push "$IDENTITY_URI"
+
+          docker build -f backend/services/organization/dockerfile -t "$ORG_URI" backend/services/organization
+          docker push "$ORG_URI"
+
+          echo "IDENTITY_URI=$IDENTITY_URI" >> "$GITHUB_ENV"
+          echo "ORG_URI=$ORG_URI" >> "$GITHUB_ENV"
+
+      - name: Render and register ECS Task Definitions
+        run: |
+          python3 - <<'EOF'
+          import json, os
+
+          account_id = os.environ["AWS_ACCOUNT_ID"]
+          region = os.environ["AWS_REGION"]
+          app_env = os.environ["APP_ENV"]
+
+          def prepare_taskdef(src_path, dst_path, image_uri):
+              with open(src_path, "r", encoding="utf-8") as f:
+                  content = f.read()
+              content = (
+                  content.replace("__ACCOUNT_ID__", account_id)
+                         .replace("__AWS_REGION__", region)
+                         .replace("__IMAGE_URI__", image_uri)
+              )
+              data = json.loads(content)
+              for c in data.get("containerDefinitions", []):
+                  for env_item in c.get("environment", []):
+                      if env_item.get("name") == "APP_ENV":
+                          env_item["value"] = app_env
+              with open(dst_path, "w", encoding="utf-8") as f:
+                  json.dump(data, f, indent=2)
+
+          prepare_taskdef(
+              "infrastructure/aws/task-definitions/identity-task-definition.json",
+              "/tmp/identity-taskdef-prod.json",
+              os.environ["IDENTITY_URI"],
+          )
+          prepare_taskdef(
+              "infrastructure/aws/task-definitions/organization-task-definition.json",
+              "/tmp/organization-taskdef-prod.json",
+              os.environ["ORG_URI"],
+          )
+          EOF
+
+          IDENTITY_TD_ARN=$(aws ecs register-task-definition \
+            --cli-input-json file:///tmp/identity-taskdef-prod.json \
+            --query 'taskDefinition.taskDefinitionArn' --output text)
+
+          ORG_TD_ARN=$(aws ecs register-task-definition \
+            --cli-input-json file:///tmp/organization-taskdef-prod.json \
+            --query 'taskDefinition.taskDefinitionArn' --output text)
+
+          echo "IDENTITY_TD_ARN=$IDENTITY_TD_ARN" >> "$GITHUB_ENV"
+          echo "ORG_TD_ARN=$ORG_TD_ARN" >> "$GITHUB_ENV"
+
+      - name: Deploy Identity and Organization via CodeDeploy (Blue/Green)
+        id: deploy-codedeploy
+        run: |
+          python3 - <<'EOF'
+          import json, os
+
+          def make_revision(appspec_path, td_arn, out_path):
+              with open(appspec_path, "r", encoding="utf-8") as f:
+                  spec_text = f.read().replace("<TASK_DEFINITION>", td_arn)
+              payload = {
+                  "revisionType": "AppSpecContent",
+                  "appSpecContent": {
+                      "content": spec_text,
+                      "sha256": ""
+                  }
+              }
+              with open(out_path, "w", encoding="utf-8") as f:
+                  json.dump(payload, f)
+
+          make_revision(
+              "infrastructure/aws/codedeploy/identity-appspec.yaml",
+              os.environ["IDENTITY_TD_ARN"],
+              "/tmp/identity-rev.json",
+          )
+          make_revision(
+              "infrastructure/aws/codedeploy/organization-appspec.yaml",
+              os.environ["ORG_TD_ARN"],
+              "/tmp/organization-rev.json",
+          )
+          EOF
+
+          ID_DEP_ID=$(aws deploy create-deployment \
+            --application-name "${{ vars.CODEDEPLOY_IDENTITY_APP }}" \
+            --deployment-group-name "${{ vars.CODEDEPLOY_IDENTITY_DG }}" \
+            --revision file:///tmp/identity-rev.json \
+            --query 'deploymentId' --output text)
+
+          ORG_DEP_ID=$(aws deploy create-deployment \
+            --application-name "${{ vars.CODEDEPLOY_ORGANIZATION_APP }}" \
+            --deployment-group-name "${{ vars.CODEDEPLOY_ORGANIZATION_DG }}" \
+            --revision file:///tmp/organization-rev.json \
+            --query 'deploymentId' --output text)
+
+          echo "ID_DEP_ID=$ID_DEP_ID" >> "$GITHUB_ENV"
+          echo "ORG_DEP_ID=$ORG_DEP_ID" >> "$GITHUB_ENV"
+
+          aws deploy wait deployment-successful --deployment-id "$ID_DEP_ID"
+          aws deploy wait deployment-successful --deployment-id "$ORG_DEP_ID"
+
+      - name: Verify health endpoints and rollback if unhealthy
+        if: always() && steps.deploy-codedeploy.outcome == 'success'
+        run: |
+          set -e
+          for i in $(seq 1 10); do
+            if curl -fsS "${{ vars.IDENTITY_HEALTH_URL }}" >/dev/null && curl -fsS "${{ vars.ORGANIZATION_HEALTH_URL }}" >/dev/null; then
+              echo "Health checks passed on attempt $i"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "Health check failed after deployment; stopping active deployments to trigger rollback."
+          aws deploy stop-deployment --deployment-id "${{ env.ID_DEP_ID }}" --auto-rollback-enabled || true
+          aws deploy stop-deployment --deployment-id "${{ env.ORG_DEP_ID }}" --auto-rollback-enabled || true
+          exit 1
