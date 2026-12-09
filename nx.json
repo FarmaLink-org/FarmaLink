@@ -47,14 +47,16 @@
     }
   },
   "analytics": true,
-  "plugins": [
-    {
-      "plugin": "@nx/gradle",
-      "options": {
-        "testTargetName": "test",
-        "classesTargetName": "classes",
-        "buildTargetName": "build"
-      }
+"plugins": [
+  {
+    "plugin": "@nx/gradle",
+    "options": {
+      "testTargetName": "test",
+      "buildTargetName": "build",
+      "exclude": [
+        "frontend/mobile/android/**"
+      ]
     }
-  ]
+  }
+]
 }
