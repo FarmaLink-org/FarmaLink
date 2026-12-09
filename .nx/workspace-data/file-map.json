@@ -8,10 +8,7 @@
       "version": "^24.1.1",
       "options": {
         "testTargetName": "test",
-        "buildTargetName": "build",
-        "exclude": [
-          "frontend/mobile/android/**"
-        ]
+        "buildTargetName": "build"
       }
     }
   ],
@@ -295,7 +292,7 @@
       },
       {
         "file": "frontend/mobile/android/build.gradle",
-        "hash": "5836466337917032758"
+        "hash": "5435680656593807748"
       },
       {
         "file": "frontend/mobile/android/capacitor.settings.gradle",
@@ -683,7 +680,7 @@
       },
       {
         "file": "nx.json",
-        "hash": "10630599413591117074"
+        "hash": "12041162536690983153"
       },
       {
         "file": "package-lock.json",
@@ -743,6 +740,16 @@
       }
     ],
     "projectFileMap": {
+      ":services:analytics": [
+        {
+          "file": "backend/services/analytics/.gitkeep",
+          "hash": "3244421341483603138"
+        },
+        {
+          "file": "backend/services/analytics/build.gradle",
+          "hash": "983713905170999393"
+        }
+      ],
       ":services:reconciliation": [
         {
           "file": "backend/services/reconciliation/.gitkeep",
@@ -753,13 +760,23 @@
           "hash": "983713905170999393"
         }
       ],
-      ":services:agreement": [
+      ":services:workforce": [
         {
-          "file": "backend/services/agreement/.gitkeep",
+          "file": "backend/services/workforce/.gitkeep",
           "hash": "3244421341483603138"
         },
         {
-          "file": "backend/services/agreement/build.gradle",
+          "file": "backend/services/workforce/build.gradle",
+          "hash": "983713905170999393"
+        }
+      ],
+      ":services:catalog": [
+        {
+          "file": "backend/services/catalog/.gitkeep",
+          "hash": "3244421341483603138"
+        },
+        {
+          "file": "backend/services/catalog/build.gradle",
           "hash": "983713905170999393"
         }
       ],
@@ -905,26 +922,6 @@
           "hash": "7729009148676667667"
         }
       ],
-      ":services:analytics": [
-        {
-          "file": "backend/services/analytics/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/analytics/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      ":services:workforce": [
-        {
-          "file": "backend/services/workforce/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/workforce/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
       ":services:organization": [
         {
           "file": "backend/services/organization/.gitignore",
@@ -1023,23 +1020,53 @@
           "hash": "8869778951993263474"
         }
       ],
-      "backend": [
+      ":services:consumption": [
+        {
+          "file": "backend/services/consumption/.gitkeep",
+          "hash": "3244421341483603138"
+        },
+        {
+          "file": "backend/services/consumption/build.gradle",
+          "hash": "983713905170999393"
+        }
+      ],
+      ":services:integration": [
+        {
+          "file": "backend/services/integration/.gitkeep",
+          "hash": "3244421341483603138"
+        },
+        {
+          "file": "backend/services/integration/build.gradle",
+          "hash": "983713905170999393"
+        }
+      ],
+      ":services:agreement": [
+        {
+          "file": "backend/services/agreement/.gitkeep",
+          "hash": "3244421341483603138"
+        },
+        {
+          "file": "backend/services/agreement/build.gradle",
+          "hash": "983713905170999393"
+        }
+      ],
+      "farmalink-backend": [
         {
           "file": "backend/build.gradle",
           "hash": "13078330437848821074",
           "deps": [
-            ":services:consumption",
+            ":services:campaign",
+            ":services:reconciliation",
             ":services:notification",
-            ":services",
-            ":services:catalog",
-            ":services:analytics",
+            ":services:workforce",
+            ":services:consumption",
             ":services:organization",
             ":services:agreement",
-            ":services:reconciliation",
-            ":services:campaign",
-            ":services:workforce",
+            ":services:integration",
             ":services:identity",
-            ":services:integration"
+            ":services:analytics",
+            ":services:catalog",
+            ":services"
           ]
         },
         {
@@ -1132,36 +1159,16 @@
         },
         {
           "file": "backend/settings.gradle",
-          "hash": "14847788434541431565"
+          "hash": "14880255170867340362"
         }
       ],
-      ":services:catalog": [
+      ":services:campaign": [
         {
-          "file": "backend/services/catalog/.gitkeep",
+          "file": "backend/services/campaign/.gitkeep",
           "hash": "3244421341483603138"
         },
         {
-          "file": "backend/services/catalog/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      ":services:integration": [
-        {
-          "file": "backend/services/integration/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/integration/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      ":services:consumption": [
-        {
-          "file": "backend/services/consumption/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/consumption/build.gradle",
+          "file": "backend/services/campaign/build.gradle",
           "hash": "983713905170999393"
         }
       ],
@@ -1172,16 +1179,6 @@
         },
         {
           "file": "backend/services/notification/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      ":services:campaign": [
-        {
-          "file": "backend/services/campaign/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/campaign/build.gradle",
           "hash": "983713905170999393"
         }
       ]
