@@ -1,5 +1,5 @@
 {
-  "hash": "8682966608356807965",
+  "hash": "9469056463225978489",
   "pluginVersion": "24.1.1",
   "nodes": {
     "backend/services/agreement": {
@@ -1591,10 +1591,10 @@
           "cache": true,
           "dependsOn": [
             {
-              "target": "jar"
+              "target": "bootJar"
             },
             {
-              "target": "bootJar"
+              "target": "jar"
             }
           ],
           "inputs": [
@@ -3174,10 +3174,10 @@
           "cache": true,
           "dependsOn": [
             {
-              "target": "jar"
+              "target": "bootJar"
             },
             {
-              "target": "bootJar"
+              "target": "jar"
             }
           ],
           "inputs": [
@@ -6340,10 +6340,10 @@
           "cache": true,
           "dependsOn": [
             {
-              "target": "bootJar"
+              "target": "jar"
             },
             {
-              "target": "jar"
+              "target": "bootJar"
             }
           ],
           "inputs": [
@@ -11095,1589 +11095,6 @@
       },
       "name": ":services:integration"
     },
-    "backend/services/reconciliation": {
-      "targets": {
-        "assemble": {
-          "cache": true,
-          "dependsOn": [
-            {
-              "target": "bootJar"
-            },
-            {
-              "target": "jar"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*.jar",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Assembles the outputs of this project.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:assemble"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:assemble"
-          }
-        },
-        "bootBuildImage": {
-          "cache": true,
-          "dependsOn": [
-            {
-              "target": "bootJar"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*.jar",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Builds an OCI image of the application using the output of the bootJar task",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:bootBuildImage"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:bootBuildImage"
-          }
-        },
-        "bootJar": {
-          "cache": true,
-          "outputs": [
-            "{projectRoot}\\build\\libs\\reconciliation-0.1.0-SNAPSHOT.jar"
-          ],
-          "dependsOn": [
-            {
-              "target": "classes"
-            },
-            {
-              "target": "compileJava"
-            },
-            {
-              "target": "resolveMainClassName"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*",
-              "transitive": true
-            },
-            {
-              "externalDependencies": [
-                "gradle:postgresql-42.7.4",
-                "gradle:spring-webmvc-6.1.14",
-                "gradle:spring-security-web-6.3.4",
-                "gradle:spring-web-6.1.14",
-                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
-                "gradle:micrometer-jakarta9-1.13.6",
-                "gradle:spring-data-jpa-3.3.5",
-                "gradle:spring-security-config-6.3.4",
-                "gradle:spring-boot-autoconfigure-3.3.5",
-                "gradle:spring-boot-actuator-3.3.5",
-                "gradle:spring-boot-3.3.5",
-                "gradle:spring-security-core-6.3.4",
-                "gradle:spring-context-6.1.14",
-                "gradle:micrometer-core-1.13.6",
-                "gradle:micrometer-observation-1.13.6",
-                "gradle:tomcat-embed-el-10.1.31",
-                "gradle:hibernate-validator-8.0.1.Final",
-                "gradle:hibernate-core-6.5.3.Final",
-                "gradle:spring-aspects-6.1.14",
-                "gradle:spring-aop-6.1.14",
-                "gradle:checker-qual-3.42.0",
-                "gradle:jakarta.annotation-api-2.1.1",
-                "gradle:spring-orm-6.1.14",
-                "gradle:spring-jdbc-6.1.14",
-                "gradle:spring-data-commons-3.3.5",
-                "gradle:spring-tx-6.1.14",
-                "gradle:spring-beans-6.1.14",
-                "gradle:spring-expression-6.1.14",
-                "gradle:spring-core-6.1.14",
-                "gradle:snakeyaml-2.2",
-                "gradle:jackson-datatype-jsr310-2.17.2",
-                "gradle:jackson-module-parameter-names-2.17.2",
-                "gradle:jackson-annotations-2.17.2",
-                "gradle:jackson-core-2.17.2",
-                "gradle:jackson-datatype-jdk8-2.17.2",
-                "gradle:jackson-databind-2.17.2",
-                "gradle:tomcat-embed-websocket-10.1.31",
-                "gradle:tomcat-embed-core-10.1.31",
-                "gradle:micrometer-commons-1.13.6",
-                "gradle:jakarta.validation-api-3.0.2",
-                "gradle:jboss-logging-3.5.3.Final",
-                "gradle:classmate-1.7.0",
-                "gradle:aspectjweaver-1.9.22.1",
-                "gradle:HikariCP-5.1.0",
-                "gradle:jakarta.persistence-api-3.1.0",
-                "gradle:jakarta.transaction-api-2.0.1",
-                "gradle:hibernate-commons-annotations-6.0.6.Final",
-                "gradle:jandex-3.1.2",
-                "gradle:byte-buddy-1.14.19",
-                "gradle:jaxb-runtime-4.0.5",
-                "gradle:jaxb-core-4.0.5",
-                "gradle:jakarta.xml.bind-api-4.0.2",
-                "gradle:jakarta.inject-api-2.0.1",
-                "gradle:antlr4-runtime-4.13.0",
-                "gradle:logback-classic-1.5.11",
-                "gradle:log4j-to-slf4j-2.23.1",
-                "gradle:jul-to-slf4j-2.0.16",
-                "gradle:slf4j-api-2.0.16",
-                "gradle:spring-jcl-6.1.14",
-                "gradle:HdrHistogram-2.2.2",
-                "gradle:LatencyUtils-2.0.3",
-                "gradle:angus-activation-2.0.2",
-                "gradle:jakarta.activation-api-2.1.3",
-                "gradle:spring-security-crypto-6.3.4",
-                "gradle:logback-core-1.5.11",
-                "gradle:log4j-api-2.23.1",
-                "gradle:txw2-4.0.5",
-                "gradle:istack-commons-runtime-4.1.2",
-                "gradle:spring-boot-starter-web-3.3.5",
-                "gradle:spring-boot-starter-actuator-3.3.5",
-                "gradle:spring-boot-starter-validation-3.3.5",
-                "gradle:spring-boot-starter-data-jpa-3.3.5",
-                "gradle:spring-boot-starter-security-3.3.5",
-                "gradle:spring-boot-starter-json-3.3.5",
-                "gradle:spring-boot-starter-aop-3.3.5",
-                "gradle:spring-boot-starter-jdbc-3.3.5",
-                "gradle:spring-boot-starter-3.3.5",
-                "gradle:spring-boot-starter-tomcat-3.3.5",
-                "gradle:spring-boot-starter-logging-3.3.5"
-              ]
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Assembles an executable jar archive containing the main classes and their dependencies.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:bootJar"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:bootJar"
-          }
-        },
-        "bootRun": {
-          "cache": false,
-          "continuous": true,
-          "dependsOn": [
-            {
-              "target": "classes"
-            },
-            {
-              "target": "compileJava"
-            },
-            {
-              "target": "resolveMainClassName"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*",
-              "transitive": true
-            },
-            {
-              "externalDependencies": [
-                "gradle:postgresql-42.7.4",
-                "gradle:spring-webmvc-6.1.14",
-                "gradle:spring-security-web-6.3.4",
-                "gradle:spring-web-6.1.14",
-                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
-                "gradle:micrometer-jakarta9-1.13.6",
-                "gradle:spring-data-jpa-3.3.5",
-                "gradle:spring-security-config-6.3.4",
-                "gradle:spring-boot-autoconfigure-3.3.5",
-                "gradle:spring-boot-actuator-3.3.5",
-                "gradle:spring-boot-3.3.5",
-                "gradle:spring-security-core-6.3.4",
-                "gradle:spring-context-6.1.14",
-                "gradle:micrometer-core-1.13.6",
-                "gradle:micrometer-observation-1.13.6",
-                "gradle:tomcat-embed-el-10.1.31",
-                "gradle:hibernate-validator-8.0.1.Final",
-                "gradle:hibernate-core-6.5.3.Final",
-                "gradle:spring-aspects-6.1.14",
-                "gradle:spring-aop-6.1.14",
-                "gradle:checker-qual-3.42.0",
-                "gradle:jakarta.annotation-api-2.1.1",
-                "gradle:spring-orm-6.1.14",
-                "gradle:spring-jdbc-6.1.14",
-                "gradle:spring-data-commons-3.3.5",
-                "gradle:spring-tx-6.1.14",
-                "gradle:spring-beans-6.1.14",
-                "gradle:spring-expression-6.1.14",
-                "gradle:spring-core-6.1.14",
-                "gradle:snakeyaml-2.2",
-                "gradle:jackson-datatype-jsr310-2.17.2",
-                "gradle:jackson-module-parameter-names-2.17.2",
-                "gradle:jackson-annotations-2.17.2",
-                "gradle:jackson-core-2.17.2",
-                "gradle:jackson-datatype-jdk8-2.17.2",
-                "gradle:jackson-databind-2.17.2",
-                "gradle:tomcat-embed-websocket-10.1.31",
-                "gradle:tomcat-embed-core-10.1.31",
-                "gradle:micrometer-commons-1.13.6",
-                "gradle:jakarta.validation-api-3.0.2",
-                "gradle:jboss-logging-3.5.3.Final",
-                "gradle:classmate-1.7.0",
-                "gradle:aspectjweaver-1.9.22.1",
-                "gradle:HikariCP-5.1.0",
-                "gradle:jakarta.persistence-api-3.1.0",
-                "gradle:jakarta.transaction-api-2.0.1",
-                "gradle:hibernate-commons-annotations-6.0.6.Final",
-                "gradle:jandex-3.1.2",
-                "gradle:byte-buddy-1.14.19",
-                "gradle:jaxb-runtime-4.0.5",
-                "gradle:jaxb-core-4.0.5",
-                "gradle:jakarta.xml.bind-api-4.0.2",
-                "gradle:jakarta.inject-api-2.0.1",
-                "gradle:antlr4-runtime-4.13.0",
-                "gradle:logback-classic-1.5.11",
-                "gradle:log4j-to-slf4j-2.23.1",
-                "gradle:jul-to-slf4j-2.0.16",
-                "gradle:slf4j-api-2.0.16",
-                "gradle:spring-jcl-6.1.14",
-                "gradle:HdrHistogram-2.2.2",
-                "gradle:LatencyUtils-2.0.3",
-                "gradle:angus-activation-2.0.2",
-                "gradle:jakarta.activation-api-2.1.3",
-                "gradle:spring-security-crypto-6.3.4",
-                "gradle:logback-core-1.5.11",
-                "gradle:log4j-api-2.23.1",
-                "gradle:txw2-4.0.5",
-                "gradle:istack-commons-runtime-4.1.2"
-              ]
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Runs this project as a Spring Boot application.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:bootRun"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:bootRun",
-            "continuous": true
-          }
-        },
-        "bootTestRun": {
-          "cache": true,
-          "dependsOn": [
-            {
-              "target": "testClasses"
-            },
-            {
-              "target": "compileTestJava"
-            },
-            {
-              "target": "classes"
-            },
-            {
-              "target": "compileJava"
-            },
-            {
-              "target": "resolveTestMainClassName"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*",
-              "transitive": true
-            },
-            {
-              "externalDependencies": [
-                "gradle:postgresql-42.7.4",
-                "gradle:h2-2.2.224",
-                "gradle:junit-jupiter-5.10.5",
-                "gradle:junit-jupiter-engine-5.10.5",
-                "gradle:junit-platform-engine-1.10.5",
-                "gradle:mockito-junit-jupiter-5.11.0",
-                "gradle:junit-jupiter-params-5.10.5",
-                "gradle:junit-jupiter-api-5.10.5",
-                "gradle:junit-platform-commons-1.10.5",
-                "gradle:junit-platform-launcher-1.10.5",
-                "gradle:spring-webmvc-6.1.14",
-                "gradle:spring-security-web-6.3.4",
-                "gradle:spring-web-6.1.14",
-                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
-                "gradle:micrometer-jakarta9-1.13.6",
-                "gradle:spring-data-jpa-3.3.5",
-                "gradle:spring-security-config-6.3.4",
-                "gradle:spring-boot-test-autoconfigure-3.3.5",
-                "gradle:spring-boot-test-3.3.5",
-                "gradle:spring-boot-autoconfigure-3.3.5",
-                "gradle:spring-boot-actuator-3.3.5",
-                "gradle:spring-boot-3.3.5",
-                "gradle:spring-security-core-6.3.4",
-                "gradle:spring-context-6.1.14",
-                "gradle:micrometer-core-1.13.6",
-                "gradle:micrometer-observation-1.13.6",
-                "gradle:tomcat-embed-el-10.1.31",
-                "gradle:hibernate-validator-8.0.1.Final",
-                "gradle:hibernate-core-6.5.3.Final",
-                "gradle:spring-aspects-6.1.14",
-                "gradle:spring-aop-6.1.14",
-                "gradle:checker-qual-3.42.0",
-                "gradle:json-path-2.9.0",
-                "gradle:jaxb-runtime-4.0.5",
-                "gradle:jaxb-core-4.0.5",
-                "gradle:jakarta.xml.bind-api-4.0.2",
-                "gradle:json-smart-2.5.1",
-                "gradle:assertj-core-3.25.3",
-                "gradle:awaitility-4.2.2",
-                "gradle:hamcrest-2.2",
-                "gradle:mockito-core-5.11.0",
-                "gradle:jsonassert-1.5.3",
-                "gradle:spring-test-6.1.14",
-                "gradle:spring-orm-6.1.14",
-                "gradle:spring-jdbc-6.1.14",
-                "gradle:spring-data-commons-3.3.5",
-                "gradle:spring-tx-6.1.14",
-                "gradle:spring-beans-6.1.14",
-                "gradle:spring-expression-6.1.14",
-                "gradle:spring-core-6.1.14",
-                "gradle:xmlunit-core-2.9.1",
-                "gradle:jakarta.annotation-api-2.1.1",
-                "gradle:snakeyaml-2.2",
-                "gradle:jackson-datatype-jsr310-2.17.2",
-                "gradle:jackson-module-parameter-names-2.17.2",
-                "gradle:jackson-annotations-2.17.2",
-                "gradle:jackson-core-2.17.2",
-                "gradle:jackson-datatype-jdk8-2.17.2",
-                "gradle:jackson-databind-2.17.2",
-                "gradle:tomcat-embed-websocket-10.1.31",
-                "gradle:tomcat-embed-core-10.1.31",
-                "gradle:micrometer-commons-1.13.6",
-                "gradle:jakarta.validation-api-3.0.2",
-                "gradle:jboss-logging-3.5.3.Final",
-                "gradle:classmate-1.7.0",
-                "gradle:aspectjweaver-1.9.22.1",
-                "gradle:HikariCP-5.1.0",
-                "gradle:jakarta.persistence-api-3.1.0",
-                "gradle:jakarta.transaction-api-2.0.1",
-                "gradle:hibernate-commons-annotations-6.0.6.Final",
-                "gradle:jandex-3.1.2",
-                "gradle:byte-buddy-1.14.19",
-                "gradle:jakarta.inject-api-2.0.1",
-                "gradle:antlr4-runtime-4.13.0",
-                "gradle:logback-classic-1.5.11",
-                "gradle:log4j-to-slf4j-2.23.1",
-                "gradle:jul-to-slf4j-2.0.16",
-                "gradle:slf4j-api-2.0.16",
-                "gradle:angus-activation-2.0.2",
-                "gradle:jakarta.activation-api-2.1.3",
-                "gradle:accessors-smart-2.5.1",
-                "gradle:byte-buddy-agent-1.14.19",
-                "gradle:objenesis-3.3",
-                "gradle:android-json-0.0.20131108.vaadin1",
-                "gradle:spring-jcl-6.1.14",
-                "gradle:opentest4j-1.3.0",
-                "gradle:HdrHistogram-2.2.2",
-                "gradle:LatencyUtils-2.0.3",
-                "gradle:spring-security-crypto-6.3.4",
-                "gradle:asm-9.6",
-                "gradle:logback-core-1.5.11",
-                "gradle:log4j-api-2.23.1",
-                "gradle:txw2-4.0.5",
-                "gradle:istack-commons-runtime-4.1.2"
-              ]
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Runs this project as a Spring Boot application using the test runtime classpath.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:bootTestRun"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:bootTestRun"
-          }
-        },
-        "build": {
-          "cache": true,
-          "dependsOn": [
-            {
-              "target": "check"
-            },
-            {
-              "target": "assemble"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*.class",
-              "transitive": true
-            },
-            {
-              "dependentTasksOutputFiles": "**/*.jar",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Assembles and tests this project.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:build"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:build"
-          }
-        },
-        "buildDependents": {
-          "cache": true,
-          "dependsOn": [
-            {
-              "target": "build"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*.class",
-              "transitive": true
-            },
-            {
-              "dependentTasksOutputFiles": "**/*.jar",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Assembles and tests this project and all projects that depend on it.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:buildDependents"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:buildDependents"
-          }
-        },
-        "buildEnvironment": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays all buildscript dependencies declared in project ':services:reconciliation'.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:buildEnvironment"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:buildEnvironment"
-          }
-        },
-        "buildNeeded": {
-          "cache": true,
-          "dependsOn": [
-            {
-              "target": "build"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*.class",
-              "transitive": true
-            },
-            {
-              "dependentTasksOutputFiles": "**/*.jar",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Assembles and tests this project and all projects it depends on.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:buildNeeded"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:buildNeeded"
-          }
-        },
-        "check": {
-          "cache": true,
-          "dependsOn": [
-            {
-              "target": "test"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*.class",
-              "transitive": true
-            },
-            {
-              "dependentTasksOutputFiles": "**/*.jar",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Runs all checks.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:check"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:check"
-          }
-        },
-        "classes": {
-          "cache": true,
-          "dependsOn": [
-            {
-              "target": "compileJava"
-            },
-            {
-              "target": "processResources"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Assembles main classes.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:classes"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:classes"
-          }
-        },
-        "clean": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Deletes the build directory.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:clean"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:clean"
-          }
-        },
-        "compileJava": {
-          "cache": true,
-          "outputs": [
-            "{projectRoot}\\build\\classes\\java\\main",
-            "{projectRoot}\\build\\generated\\sources\\annotationProcessor\\java\\main",
-            "{projectRoot}\\build\\generated\\sources\\headers\\java\\main",
-            "{projectRoot}\\build\\tmp\\compileJava\\previous-compilation-data.bin"
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*.class",
-              "transitive": true
-            },
-            {
-              "externalDependencies": [
-                "gradle:spring-boot-starter-web-3.3.5",
-                "gradle:spring-boot-starter-actuator-3.3.5",
-                "gradle:spring-boot-starter-validation-3.3.5",
-                "gradle:spring-boot-starter-data-jpa-3.3.5",
-                "gradle:spring-boot-starter-security-3.3.5",
-                "gradle:spring-boot-starter-json-3.3.5",
-                "gradle:spring-boot-starter-aop-3.3.5",
-                "gradle:spring-boot-starter-jdbc-3.3.5",
-                "gradle:spring-boot-starter-3.3.5",
-                "gradle:spring-boot-starter-tomcat-3.3.5",
-                "gradle:spring-webmvc-6.1.14",
-                "gradle:spring-security-web-6.3.4",
-                "gradle:spring-web-6.1.14",
-                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
-                "gradle:micrometer-jakarta9-1.13.6",
-                "gradle:spring-data-jpa-3.3.5",
-                "gradle:spring-security-config-6.3.4",
-                "gradle:spring-boot-autoconfigure-3.3.5",
-                "gradle:spring-boot-actuator-3.3.5",
-                "gradle:spring-boot-3.3.5",
-                "gradle:spring-security-core-6.3.4",
-                "gradle:spring-context-6.1.14",
-                "gradle:micrometer-core-1.13.6",
-                "gradle:micrometer-observation-1.13.6",
-                "gradle:tomcat-embed-el-10.1.31",
-                "gradle:hibernate-validator-8.0.1.Final",
-                "gradle:hibernate-core-6.5.3.Final",
-                "gradle:spring-aspects-6.1.14",
-                "gradle:spring-aop-6.1.14",
-                "gradle:spring-boot-starter-logging-3.3.5",
-                "gradle:jakarta.annotation-api-2.1.1",
-                "gradle:spring-orm-6.1.14",
-                "gradle:spring-jdbc-6.1.14",
-                "gradle:spring-data-commons-3.3.5",
-                "gradle:spring-tx-6.1.14",
-                "gradle:spring-beans-6.1.14",
-                "gradle:spring-expression-6.1.14",
-                "gradle:spring-core-6.1.14",
-                "gradle:snakeyaml-2.2",
-                "gradle:jackson-datatype-jsr310-2.17.2",
-                "gradle:jackson-module-parameter-names-2.17.2",
-                "gradle:jackson-annotations-2.17.2",
-                "gradle:jackson-core-2.17.2",
-                "gradle:jackson-datatype-jdk8-2.17.2",
-                "gradle:jackson-databind-2.17.2",
-                "gradle:tomcat-embed-websocket-10.1.31",
-                "gradle:tomcat-embed-core-10.1.31",
-                "gradle:micrometer-commons-1.13.6",
-                "gradle:jakarta.validation-api-3.0.2",
-                "gradle:jboss-logging-3.5.3.Final",
-                "gradle:classmate-1.7.0",
-                "gradle:aspectjweaver-1.9.22.1",
-                "gradle:HikariCP-5.1.0",
-                "gradle:jakarta.persistence-api-3.1.0",
-                "gradle:jakarta.transaction-api-2.0.1",
-                "gradle:antlr4-runtime-4.13.0",
-                "gradle:logback-classic-1.5.11",
-                "gradle:log4j-to-slf4j-2.23.1",
-                "gradle:jul-to-slf4j-2.0.16",
-                "gradle:slf4j-api-2.0.16",
-                "gradle:spring-jcl-6.1.14",
-                "gradle:spring-security-crypto-6.3.4",
-                "gradle:logback-core-1.5.11",
-                "gradle:log4j-api-2.23.1"
-              ]
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Compiles main Java source.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:compileJava"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:compileJava"
-          }
-        },
-        "compileTestJava": {
-          "cache": true,
-          "outputs": [
-            "{projectRoot}\\build\\classes\\java\\test",
-            "{projectRoot}\\build\\generated\\sources\\annotationProcessor\\java\\test",
-            "{projectRoot}\\build\\generated\\sources\\headers\\java\\test",
-            "{projectRoot}\\build\\tmp\\compileTestJava\\previous-compilation-data.bin"
-          ],
-          "dependsOn": [
-            {
-              "target": "classes"
-            },
-            {
-              "target": "compileJava"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*",
-              "transitive": true
-            },
-            {
-              "externalDependencies": [
-                "gradle:spring-boot-starter-web-3.3.5",
-                "gradle:spring-boot-starter-actuator-3.3.5",
-                "gradle:spring-boot-starter-validation-3.3.5",
-                "gradle:spring-boot-starter-data-jpa-3.3.5",
-                "gradle:spring-boot-starter-security-3.3.5",
-                "gradle:spring-boot-starter-test-3.3.5",
-                "gradle:spring-boot-starter-json-3.3.5",
-                "gradle:spring-boot-starter-aop-3.3.5",
-                "gradle:spring-boot-starter-jdbc-3.3.5",
-                "gradle:spring-boot-starter-3.3.5",
-                "gradle:spring-boot-starter-tomcat-3.3.5",
-                "gradle:spring-webmvc-6.1.14",
-                "gradle:spring-security-web-6.3.4",
-                "gradle:spring-web-6.1.14",
-                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
-                "gradle:micrometer-jakarta9-1.13.6",
-                "gradle:spring-data-jpa-3.3.5",
-                "gradle:spring-security-config-6.3.4",
-                "gradle:spring-boot-test-autoconfigure-3.3.5",
-                "gradle:spring-boot-test-3.3.5",
-                "gradle:spring-boot-autoconfigure-3.3.5",
-                "gradle:spring-boot-actuator-3.3.5",
-                "gradle:spring-boot-3.3.5",
-                "gradle:spring-security-core-6.3.4",
-                "gradle:spring-context-6.1.14",
-                "gradle:micrometer-core-1.13.6",
-                "gradle:micrometer-observation-1.13.6",
-                "gradle:tomcat-embed-el-10.1.31",
-                "gradle:hibernate-validator-8.0.1.Final",
-                "gradle:hibernate-core-6.5.3.Final",
-                "gradle:spring-aspects-6.1.14",
-                "gradle:spring-aop-6.1.14",
-                "gradle:json-path-2.9.0",
-                "gradle:jakarta.xml.bind-api-4.0.2",
-                "gradle:json-smart-2.5.1",
-                "gradle:assertj-core-3.25.3",
-                "gradle:awaitility-4.2.2",
-                "gradle:hamcrest-2.2",
-                "gradle:junit-jupiter-params-5.10.5",
-                "gradle:junit-jupiter-api-5.10.5",
-                "gradle:junit-platform-commons-1.10.5",
-                "gradle:junit-jupiter-5.10.5",
-                "gradle:mockito-junit-jupiter-5.11.0",
-                "gradle:mockito-core-5.11.0",
-                "gradle:jsonassert-1.5.3",
-                "gradle:spring-test-6.1.14",
-                "gradle:spring-orm-6.1.14",
-                "gradle:spring-jdbc-6.1.14",
-                "gradle:spring-data-commons-3.3.5",
-                "gradle:spring-tx-6.1.14",
-                "gradle:spring-beans-6.1.14",
-                "gradle:spring-expression-6.1.14",
-                "gradle:spring-core-6.1.14",
-                "gradle:xmlunit-core-2.9.1",
-                "gradle:spring-boot-starter-logging-3.3.5",
-                "gradle:jakarta.annotation-api-2.1.1",
-                "gradle:snakeyaml-2.2",
-                "gradle:jackson-datatype-jsr310-2.17.2",
-                "gradle:jackson-module-parameter-names-2.17.2",
-                "gradle:jackson-annotations-2.17.2",
-                "gradle:jackson-core-2.17.2",
-                "gradle:jackson-datatype-jdk8-2.17.2",
-                "gradle:jackson-databind-2.17.2",
-                "gradle:tomcat-embed-websocket-10.1.31",
-                "gradle:tomcat-embed-core-10.1.31",
-                "gradle:micrometer-commons-1.13.6",
-                "gradle:jakarta.validation-api-3.0.2",
-                "gradle:jboss-logging-3.5.3.Final",
-                "gradle:classmate-1.7.0",
-                "gradle:aspectjweaver-1.9.22.1",
-                "gradle:HikariCP-5.1.0",
-                "gradle:jakarta.persistence-api-3.1.0",
-                "gradle:jakarta.transaction-api-2.0.1",
-                "gradle:antlr4-runtime-4.13.0",
-                "gradle:logback-classic-1.5.11",
-                "gradle:log4j-to-slf4j-2.23.1",
-                "gradle:jul-to-slf4j-2.0.16",
-                "gradle:slf4j-api-2.0.16",
-                "gradle:jakarta.activation-api-2.1.3",
-                "gradle:accessors-smart-2.5.1",
-                "gradle:byte-buddy-1.14.19",
-                "gradle:byte-buddy-agent-1.14.19",
-                "gradle:android-json-0.0.20131108.vaadin1",
-                "gradle:spring-jcl-6.1.14",
-                "gradle:spring-security-crypto-6.3.4",
-                "gradle:asm-9.6",
-                "gradle:opentest4j-1.3.0",
-                "gradle:apiguardian-api-1.1.2",
-                "gradle:logback-core-1.5.11",
-                "gradle:log4j-api-2.23.1"
-              ]
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Compiles test Java source.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:compileTestJava"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:compileTestJava"
-          }
-        },
-        "components": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays the components produced by project ':services:reconciliation'. [deprecated]",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:components"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:components"
-          }
-        },
-        "dependencies": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays all dependencies declared in project ':services:reconciliation'.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:dependencies"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:dependencies"
-          }
-        },
-        "dependencyInsight": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays the insight into a specific dependency in project ':services:reconciliation'.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:dependencyInsight"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:dependencyInsight"
-          }
-        },
-        "dependencyManagement": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays the dependency management declared in project ':services:reconciliation'.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:dependencyManagement"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:dependencyManagement"
-          }
-        },
-        "dependentComponents": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays the dependent components of components in project ':services:reconciliation'. [deprecated]",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:dependentComponents"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:dependentComponents"
-          }
-        },
-        "help": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays a help message.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:help"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:help"
-          }
-        },
-        "jar": {
-          "cache": true,
-          "outputs": [
-            "{projectRoot}\\build\\libs\\reconciliation-0.1.0-SNAPSHOT-plain.jar"
-          ],
-          "dependsOn": [
-            {
-              "target": "classes"
-            },
-            {
-              "target": "compileJava"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Assembles a jar archive containing the classes of the 'main' feature.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:jar"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:jar"
-          }
-        },
-        "javaToolchains": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays the detected java toolchains.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:javaToolchains"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:javaToolchains"
-          }
-        },
-        "javadoc": {
-          "cache": true,
-          "outputs": [
-            "{projectRoot}\\build\\docs\\javadoc"
-          ],
-          "dependsOn": [
-            {
-              "target": "classes"
-            },
-            {
-              "target": "compileJava"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*",
-              "transitive": true
-            },
-            {
-              "externalDependencies": [
-                "gradle:spring-boot-starter-web-3.3.5",
-                "gradle:spring-boot-starter-actuator-3.3.5",
-                "gradle:spring-boot-starter-validation-3.3.5",
-                "gradle:spring-boot-starter-data-jpa-3.3.5",
-                "gradle:spring-boot-starter-security-3.3.5",
-                "gradle:spring-boot-starter-json-3.3.5",
-                "gradle:spring-boot-starter-aop-3.3.5",
-                "gradle:spring-boot-starter-jdbc-3.3.5",
-                "gradle:spring-boot-starter-3.3.5",
-                "gradle:spring-boot-starter-tomcat-3.3.5",
-                "gradle:spring-webmvc-6.1.14",
-                "gradle:spring-security-web-6.3.4",
-                "gradle:spring-web-6.1.14",
-                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
-                "gradle:micrometer-jakarta9-1.13.6",
-                "gradle:spring-data-jpa-3.3.5",
-                "gradle:spring-security-config-6.3.4",
-                "gradle:spring-boot-autoconfigure-3.3.5",
-                "gradle:spring-boot-actuator-3.3.5",
-                "gradle:spring-boot-3.3.5",
-                "gradle:spring-security-core-6.3.4",
-                "gradle:spring-context-6.1.14",
-                "gradle:micrometer-core-1.13.6",
-                "gradle:micrometer-observation-1.13.6",
-                "gradle:tomcat-embed-el-10.1.31",
-                "gradle:hibernate-validator-8.0.1.Final",
-                "gradle:hibernate-core-6.5.3.Final",
-                "gradle:spring-aspects-6.1.14",
-                "gradle:spring-aop-6.1.14",
-                "gradle:spring-boot-starter-logging-3.3.5",
-                "gradle:jakarta.annotation-api-2.1.1",
-                "gradle:spring-orm-6.1.14",
-                "gradle:spring-jdbc-6.1.14",
-                "gradle:spring-data-commons-3.3.5",
-                "gradle:spring-tx-6.1.14",
-                "gradle:spring-beans-6.1.14",
-                "gradle:spring-expression-6.1.14",
-                "gradle:spring-core-6.1.14",
-                "gradle:snakeyaml-2.2",
-                "gradle:jackson-datatype-jsr310-2.17.2",
-                "gradle:jackson-module-parameter-names-2.17.2",
-                "gradle:jackson-annotations-2.17.2",
-                "gradle:jackson-core-2.17.2",
-                "gradle:jackson-datatype-jdk8-2.17.2",
-                "gradle:jackson-databind-2.17.2",
-                "gradle:tomcat-embed-websocket-10.1.31",
-                "gradle:tomcat-embed-core-10.1.31",
-                "gradle:micrometer-commons-1.13.6",
-                "gradle:jakarta.validation-api-3.0.2",
-                "gradle:jboss-logging-3.5.3.Final",
-                "gradle:classmate-1.7.0",
-                "gradle:aspectjweaver-1.9.22.1",
-                "gradle:HikariCP-5.1.0",
-                "gradle:jakarta.persistence-api-3.1.0",
-                "gradle:jakarta.transaction-api-2.0.1",
-                "gradle:antlr4-runtime-4.13.0",
-                "gradle:logback-classic-1.5.11",
-                "gradle:log4j-to-slf4j-2.23.1",
-                "gradle:jul-to-slf4j-2.0.16",
-                "gradle:slf4j-api-2.0.16",
-                "gradle:spring-jcl-6.1.14",
-                "gradle:spring-security-crypto-6.3.4",
-                "gradle:logback-core-1.5.11",
-                "gradle:log4j-api-2.23.1"
-              ]
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Generates Javadoc API documentation for the 'main' feature.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:javadoc"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:javadoc"
-          }
-        },
-        "model": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays the configuration model of project ':services:reconciliation'. [deprecated]",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:model"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:model"
-          }
-        },
-        "nxProjectGraph": {
-          "cache": true,
-          "dependsOn": [
-            {
-              "target": "nxProjectReport"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*.json",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Create Nx project graph for reconciliation",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:nxProjectGraph"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:nxProjectGraph",
-            "includeDependsOnTasks": [
-              ":services:reconciliation:nxProjectReport"
-            ]
-          }
-        },
-        "nxProjectReport": {
-          "cache": true,
-          "outputs": [
-            "{projectRoot}\\build\\nx\\reconciliation.json"
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Create Nx project report for reconciliation",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:nxProjectReport"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:nxProjectReport"
-          }
-        },
-        "outgoingVariants": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays the outgoing variants of project ':services:reconciliation'.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:outgoingVariants"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:outgoingVariants"
-          }
-        },
-        "processResources": {
-          "cache": true,
-          "outputs": [
-            "{projectRoot}\\build\\resources\\main"
-          ],
-          "inputs": [
-            {
-              "fileset": "{projectRoot}\\src\\main\\resources/**/*",
-              "includeIgnored": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Processes main resources.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:processResources"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:processResources"
-          }
-        },
-        "processTestResources": {
-          "cache": true,
-          "outputs": [
-            "{projectRoot}\\build\\resources\\test"
-          ],
-          "inputs": [
-            {
-              "fileset": "{projectRoot}\\src\\test\\resources/**/*",
-              "includeIgnored": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Processes test resources.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:processTestResources"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:processTestResources"
-          }
-        },
-        "projects": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays the sub-projects of project ':services:reconciliation'.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:projects"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:projects"
-          }
-        },
-        "properties": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays the properties of project ':services:reconciliation'.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:properties"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:properties"
-          }
-        },
-        "resolvableConfigurations": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays the configurations that can be resolved in project ':services:reconciliation'.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:resolvableConfigurations"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:resolvableConfigurations"
-          }
-        },
-        "resolveMainClassName": {
-          "cache": true,
-          "outputs": [
-            "{projectRoot}\\build\\resolvedMainClassName"
-          ],
-          "dependsOn": [
-            {
-              "target": "classes"
-            },
-            {
-              "target": "compileJava"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Resolves the name of the application's main class.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:resolveMainClassName"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:resolveMainClassName"
-          }
-        },
-        "resolveTestMainClassName": {
-          "cache": true,
-          "outputs": [
-            "{projectRoot}\\build\\resolvedMainTestClassName"
-          ],
-          "dependsOn": [
-            {
-              "target": "testClasses"
-            },
-            {
-              "target": "compileTestJava"
-            },
-            {
-              "target": "classes"
-            },
-            {
-              "target": "compileJava"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Resolves the name of the application's test main class.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:resolveTestMainClassName"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:resolveTestMainClassName"
-          }
-        },
-        "tasks": {
-          "cache": true,
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Displays the tasks runnable from project ':services:reconciliation'.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:tasks"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:tasks"
-          }
-        },
-        "test": {
-          "cache": true,
-          "outputs": [
-            "{projectRoot}\\build\\test-results\\test\\binary",
-            "{projectRoot}\\build\\reports\\tests\\test",
-            "{projectRoot}\\build\\test-results\\test"
-          ],
-          "dependsOn": [
-            {
-              "target": "compileTestJava"
-            },
-            {
-              "target": "testClasses"
-            },
-            {
-              "target": "classes"
-            },
-            {
-              "target": "compileJava"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*",
-              "transitive": true
-            },
-            {
-              "externalDependencies": [
-                "gradle:spring-boot-starter-web-3.3.5",
-                "gradle:spring-boot-starter-actuator-3.3.5",
-                "gradle:spring-boot-starter-validation-3.3.5",
-                "gradle:spring-boot-starter-data-jpa-3.3.5",
-                "gradle:spring-boot-starter-security-3.3.5",
-                "gradle:postgresql-42.7.4",
-                "gradle:spring-boot-starter-test-3.3.5",
-                "gradle:h2-2.2.224",
-                "gradle:junit-jupiter-5.10.5",
-                "gradle:junit-jupiter-engine-5.10.5",
-                "gradle:junit-platform-engine-1.10.5",
-                "gradle:mockito-junit-jupiter-5.11.0",
-                "gradle:junit-jupiter-params-5.10.5",
-                "gradle:junit-jupiter-api-5.10.5",
-                "gradle:junit-platform-commons-1.10.5",
-                "gradle:junit-platform-launcher-1.10.5",
-                "gradle:spring-boot-starter-json-3.3.5",
-                "gradle:spring-boot-starter-aop-3.3.5",
-                "gradle:spring-boot-starter-jdbc-3.3.5",
-                "gradle:spring-boot-starter-3.3.5",
-                "gradle:spring-boot-starter-tomcat-3.3.5",
-                "gradle:spring-webmvc-6.1.14",
-                "gradle:spring-security-web-6.3.4",
-                "gradle:spring-web-6.1.14",
-                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
-                "gradle:micrometer-jakarta9-1.13.6",
-                "gradle:spring-data-jpa-3.3.5",
-                "gradle:spring-security-config-6.3.4",
-                "gradle:spring-boot-test-autoconfigure-3.3.5",
-                "gradle:spring-boot-test-3.3.5",
-                "gradle:spring-boot-autoconfigure-3.3.5",
-                "gradle:spring-boot-actuator-3.3.5",
-                "gradle:spring-boot-3.3.5",
-                "gradle:spring-security-core-6.3.4",
-                "gradle:spring-context-6.1.14",
-                "gradle:micrometer-core-1.13.6",
-                "gradle:micrometer-observation-1.13.6",
-                "gradle:tomcat-embed-el-10.1.31",
-                "gradle:hibernate-validator-8.0.1.Final",
-                "gradle:hibernate-core-6.5.3.Final",
-                "gradle:spring-aspects-6.1.14",
-                "gradle:spring-aop-6.1.14",
-                "gradle:checker-qual-3.42.0",
-                "gradle:json-path-2.9.0",
-                "gradle:jaxb-runtime-4.0.5",
-                "gradle:jaxb-core-4.0.5",
-                "gradle:jakarta.xml.bind-api-4.0.2",
-                "gradle:json-smart-2.5.1",
-                "gradle:assertj-core-3.25.3",
-                "gradle:awaitility-4.2.2",
-                "gradle:hamcrest-2.2",
-                "gradle:mockito-core-5.11.0",
-                "gradle:jsonassert-1.5.3",
-                "gradle:spring-test-6.1.14",
-                "gradle:spring-orm-6.1.14",
-                "gradle:spring-jdbc-6.1.14",
-                "gradle:spring-data-commons-3.3.5",
-                "gradle:spring-tx-6.1.14",
-                "gradle:spring-beans-6.1.14",
-                "gradle:spring-expression-6.1.14",
-                "gradle:spring-core-6.1.14",
-                "gradle:xmlunit-core-2.9.1",
-                "gradle:spring-boot-starter-logging-3.3.5",
-                "gradle:jakarta.annotation-api-2.1.1",
-                "gradle:snakeyaml-2.2",
-                "gradle:jackson-datatype-jsr310-2.17.2",
-                "gradle:jackson-module-parameter-names-2.17.2",
-                "gradle:jackson-annotations-2.17.2",
-                "gradle:jackson-core-2.17.2",
-                "gradle:jackson-datatype-jdk8-2.17.2",
-                "gradle:jackson-databind-2.17.2",
-                "gradle:tomcat-embed-websocket-10.1.31",
-                "gradle:tomcat-embed-core-10.1.31",
-                "gradle:micrometer-commons-1.13.6",
-                "gradle:jakarta.validation-api-3.0.2",
-                "gradle:jboss-logging-3.5.3.Final",
-                "gradle:classmate-1.7.0",
-                "gradle:aspectjweaver-1.9.22.1",
-                "gradle:HikariCP-5.1.0",
-                "gradle:jakarta.persistence-api-3.1.0",
-                "gradle:jakarta.transaction-api-2.0.1",
-                "gradle:hibernate-commons-annotations-6.0.6.Final",
-                "gradle:jandex-3.1.2",
-                "gradle:byte-buddy-1.14.19",
-                "gradle:jakarta.inject-api-2.0.1",
-                "gradle:antlr4-runtime-4.13.0",
-                "gradle:logback-classic-1.5.11",
-                "gradle:log4j-to-slf4j-2.23.1",
-                "gradle:jul-to-slf4j-2.0.16",
-                "gradle:slf4j-api-2.0.16",
-                "gradle:angus-activation-2.0.2",
-                "gradle:jakarta.activation-api-2.1.3",
-                "gradle:accessors-smart-2.5.1",
-                "gradle:byte-buddy-agent-1.14.19",
-                "gradle:objenesis-3.3",
-                "gradle:android-json-0.0.20131108.vaadin1",
-                "gradle:spring-jcl-6.1.14",
-                "gradle:opentest4j-1.3.0",
-                "gradle:HdrHistogram-2.2.2",
-                "gradle:LatencyUtils-2.0.3",
-                "gradle:spring-security-crypto-6.3.4",
-                "gradle:asm-9.6",
-                "gradle:logback-core-1.5.11",
-                "gradle:log4j-api-2.23.1",
-                "gradle:txw2-4.0.5",
-                "gradle:istack-commons-runtime-4.1.2"
-              ]
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Runs the test suite.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:test"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:test"
-          }
-        },
-        "testClasses": {
-          "cache": true,
-          "dependsOn": [
-            {
-              "target": "processTestResources"
-            },
-            {
-              "target": "compileTestJava"
-            }
-          ],
-          "inputs": [
-            {
-              "dependentTasksOutputFiles": "**/*",
-              "transitive": true
-            }
-          ],
-          "executor": "@nx/gradle:gradle",
-          "metadata": {
-            "description": "Assembles test classes.",
-            "technologies": [
-              "gradle"
-            ],
-            "help": {
-              "command": ".\\gradlew.bat help --task :services:reconciliation:testClasses"
-            }
-          },
-          "options": {
-            "taskName": ":services:reconciliation:testClasses"
-          }
-        }
-      },
-      "metadata": {
-        "targetGroups": {
-          "build": [
-            "assemble",
-            "bootBuildImage",
-            "bootJar",
-            "build",
-            "buildDependents",
-            "buildNeeded",
-            "classes",
-            "clean",
-            "jar",
-            "resolveMainClassName",
-            "resolveTestMainClassName",
-            "testClasses"
-          ],
-          "application": [
-            "bootRun",
-            "bootTestRun"
-          ],
-          "help": [
-            "buildEnvironment",
-            "dependencies",
-            "dependencyInsight",
-            "dependencyManagement",
-            "help",
-            "javaToolchains",
-            "outgoingVariants",
-            "projects",
-            "properties",
-            "resolvableConfigurations",
-            "tasks"
-          ],
-          "verification": [
-            "check",
-            "test"
-          ],
-          "documentation": [
-            "javadoc"
-          ],
-          "Reporting": [
-            "nxProjectGraph",
-            "nxProjectReport"
-          ]
-        },
-        "technologies": [
-          "gradle"
-        ]
-      },
-      "name": ":services:reconciliation"
-    },
     "backend/services/notification": {
       "targets": {
         "assemble": {
@@ -14260,6 +12677,1589 @@
         ]
       },
       "name": ":services:notification"
+    },
+    "backend/services/reconciliation": {
+      "targets": {
+        "assemble": {
+          "cache": true,
+          "dependsOn": [
+            {
+              "target": "jar"
+            },
+            {
+              "target": "bootJar"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*.jar",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Assembles the outputs of this project.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:assemble"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:assemble"
+          }
+        },
+        "bootBuildImage": {
+          "cache": true,
+          "dependsOn": [
+            {
+              "target": "bootJar"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*.jar",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Builds an OCI image of the application using the output of the bootJar task",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:bootBuildImage"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:bootBuildImage"
+          }
+        },
+        "bootJar": {
+          "cache": true,
+          "outputs": [
+            "{projectRoot}\\build\\libs\\reconciliation-0.1.0-SNAPSHOT.jar"
+          ],
+          "dependsOn": [
+            {
+              "target": "classes"
+            },
+            {
+              "target": "compileJava"
+            },
+            {
+              "target": "resolveMainClassName"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*",
+              "transitive": true
+            },
+            {
+              "externalDependencies": [
+                "gradle:postgresql-42.7.4",
+                "gradle:spring-webmvc-6.1.14",
+                "gradle:spring-security-web-6.3.4",
+                "gradle:spring-web-6.1.14",
+                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
+                "gradle:micrometer-jakarta9-1.13.6",
+                "gradle:spring-data-jpa-3.3.5",
+                "gradle:spring-security-config-6.3.4",
+                "gradle:spring-boot-autoconfigure-3.3.5",
+                "gradle:spring-boot-actuator-3.3.5",
+                "gradle:spring-boot-3.3.5",
+                "gradle:spring-security-core-6.3.4",
+                "gradle:spring-context-6.1.14",
+                "gradle:micrometer-core-1.13.6",
+                "gradle:micrometer-observation-1.13.6",
+                "gradle:tomcat-embed-el-10.1.31",
+                "gradle:hibernate-validator-8.0.1.Final",
+                "gradle:hibernate-core-6.5.3.Final",
+                "gradle:spring-aspects-6.1.14",
+                "gradle:spring-aop-6.1.14",
+                "gradle:checker-qual-3.42.0",
+                "gradle:jakarta.annotation-api-2.1.1",
+                "gradle:spring-orm-6.1.14",
+                "gradle:spring-jdbc-6.1.14",
+                "gradle:spring-data-commons-3.3.5",
+                "gradle:spring-tx-6.1.14",
+                "gradle:spring-beans-6.1.14",
+                "gradle:spring-expression-6.1.14",
+                "gradle:spring-core-6.1.14",
+                "gradle:snakeyaml-2.2",
+                "gradle:jackson-datatype-jsr310-2.17.2",
+                "gradle:jackson-module-parameter-names-2.17.2",
+                "gradle:jackson-annotations-2.17.2",
+                "gradle:jackson-core-2.17.2",
+                "gradle:jackson-datatype-jdk8-2.17.2",
+                "gradle:jackson-databind-2.17.2",
+                "gradle:tomcat-embed-websocket-10.1.31",
+                "gradle:tomcat-embed-core-10.1.31",
+                "gradle:micrometer-commons-1.13.6",
+                "gradle:jakarta.validation-api-3.0.2",
+                "gradle:jboss-logging-3.5.3.Final",
+                "gradle:classmate-1.7.0",
+                "gradle:aspectjweaver-1.9.22.1",
+                "gradle:HikariCP-5.1.0",
+                "gradle:jakarta.persistence-api-3.1.0",
+                "gradle:jakarta.transaction-api-2.0.1",
+                "gradle:hibernate-commons-annotations-6.0.6.Final",
+                "gradle:jandex-3.1.2",
+                "gradle:byte-buddy-1.14.19",
+                "gradle:jaxb-runtime-4.0.5",
+                "gradle:jaxb-core-4.0.5",
+                "gradle:jakarta.xml.bind-api-4.0.2",
+                "gradle:jakarta.inject-api-2.0.1",
+                "gradle:antlr4-runtime-4.13.0",
+                "gradle:logback-classic-1.5.11",
+                "gradle:log4j-to-slf4j-2.23.1",
+                "gradle:jul-to-slf4j-2.0.16",
+                "gradle:slf4j-api-2.0.16",
+                "gradle:spring-jcl-6.1.14",
+                "gradle:HdrHistogram-2.2.2",
+                "gradle:LatencyUtils-2.0.3",
+                "gradle:angus-activation-2.0.2",
+                "gradle:jakarta.activation-api-2.1.3",
+                "gradle:spring-security-crypto-6.3.4",
+                "gradle:logback-core-1.5.11",
+                "gradle:log4j-api-2.23.1",
+                "gradle:txw2-4.0.5",
+                "gradle:istack-commons-runtime-4.1.2",
+                "gradle:spring-boot-starter-web-3.3.5",
+                "gradle:spring-boot-starter-actuator-3.3.5",
+                "gradle:spring-boot-starter-validation-3.3.5",
+                "gradle:spring-boot-starter-data-jpa-3.3.5",
+                "gradle:spring-boot-starter-security-3.3.5",
+                "gradle:spring-boot-starter-json-3.3.5",
+                "gradle:spring-boot-starter-aop-3.3.5",
+                "gradle:spring-boot-starter-jdbc-3.3.5",
+                "gradle:spring-boot-starter-3.3.5",
+                "gradle:spring-boot-starter-tomcat-3.3.5",
+                "gradle:spring-boot-starter-logging-3.3.5"
+              ]
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Assembles an executable jar archive containing the main classes and their dependencies.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:bootJar"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:bootJar"
+          }
+        },
+        "bootRun": {
+          "cache": false,
+          "continuous": true,
+          "dependsOn": [
+            {
+              "target": "classes"
+            },
+            {
+              "target": "compileJava"
+            },
+            {
+              "target": "resolveMainClassName"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*",
+              "transitive": true
+            },
+            {
+              "externalDependencies": [
+                "gradle:postgresql-42.7.4",
+                "gradle:spring-webmvc-6.1.14",
+                "gradle:spring-security-web-6.3.4",
+                "gradle:spring-web-6.1.14",
+                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
+                "gradle:micrometer-jakarta9-1.13.6",
+                "gradle:spring-data-jpa-3.3.5",
+                "gradle:spring-security-config-6.3.4",
+                "gradle:spring-boot-autoconfigure-3.3.5",
+                "gradle:spring-boot-actuator-3.3.5",
+                "gradle:spring-boot-3.3.5",
+                "gradle:spring-security-core-6.3.4",
+                "gradle:spring-context-6.1.14",
+                "gradle:micrometer-core-1.13.6",
+                "gradle:micrometer-observation-1.13.6",
+                "gradle:tomcat-embed-el-10.1.31",
+                "gradle:hibernate-validator-8.0.1.Final",
+                "gradle:hibernate-core-6.5.3.Final",
+                "gradle:spring-aspects-6.1.14",
+                "gradle:spring-aop-6.1.14",
+                "gradle:checker-qual-3.42.0",
+                "gradle:jakarta.annotation-api-2.1.1",
+                "gradle:spring-orm-6.1.14",
+                "gradle:spring-jdbc-6.1.14",
+                "gradle:spring-data-commons-3.3.5",
+                "gradle:spring-tx-6.1.14",
+                "gradle:spring-beans-6.1.14",
+                "gradle:spring-expression-6.1.14",
+                "gradle:spring-core-6.1.14",
+                "gradle:snakeyaml-2.2",
+                "gradle:jackson-datatype-jsr310-2.17.2",
+                "gradle:jackson-module-parameter-names-2.17.2",
+                "gradle:jackson-annotations-2.17.2",
+                "gradle:jackson-core-2.17.2",
+                "gradle:jackson-datatype-jdk8-2.17.2",
+                "gradle:jackson-databind-2.17.2",
+                "gradle:tomcat-embed-websocket-10.1.31",
+                "gradle:tomcat-embed-core-10.1.31",
+                "gradle:micrometer-commons-1.13.6",
+                "gradle:jakarta.validation-api-3.0.2",
+                "gradle:jboss-logging-3.5.3.Final",
+                "gradle:classmate-1.7.0",
+                "gradle:aspectjweaver-1.9.22.1",
+                "gradle:HikariCP-5.1.0",
+                "gradle:jakarta.persistence-api-3.1.0",
+                "gradle:jakarta.transaction-api-2.0.1",
+                "gradle:hibernate-commons-annotations-6.0.6.Final",
+                "gradle:jandex-3.1.2",
+                "gradle:byte-buddy-1.14.19",
+                "gradle:jaxb-runtime-4.0.5",
+                "gradle:jaxb-core-4.0.5",
+                "gradle:jakarta.xml.bind-api-4.0.2",
+                "gradle:jakarta.inject-api-2.0.1",
+                "gradle:antlr4-runtime-4.13.0",
+                "gradle:logback-classic-1.5.11",
+                "gradle:log4j-to-slf4j-2.23.1",
+                "gradle:jul-to-slf4j-2.0.16",
+                "gradle:slf4j-api-2.0.16",
+                "gradle:spring-jcl-6.1.14",
+                "gradle:HdrHistogram-2.2.2",
+                "gradle:LatencyUtils-2.0.3",
+                "gradle:angus-activation-2.0.2",
+                "gradle:jakarta.activation-api-2.1.3",
+                "gradle:spring-security-crypto-6.3.4",
+                "gradle:logback-core-1.5.11",
+                "gradle:log4j-api-2.23.1",
+                "gradle:txw2-4.0.5",
+                "gradle:istack-commons-runtime-4.1.2"
+              ]
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Runs this project as a Spring Boot application.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:bootRun"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:bootRun",
+            "continuous": true
+          }
+        },
+        "bootTestRun": {
+          "cache": true,
+          "dependsOn": [
+            {
+              "target": "testClasses"
+            },
+            {
+              "target": "compileTestJava"
+            },
+            {
+              "target": "classes"
+            },
+            {
+              "target": "compileJava"
+            },
+            {
+              "target": "resolveTestMainClassName"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*",
+              "transitive": true
+            },
+            {
+              "externalDependencies": [
+                "gradle:postgresql-42.7.4",
+                "gradle:h2-2.2.224",
+                "gradle:junit-jupiter-5.10.5",
+                "gradle:junit-jupiter-engine-5.10.5",
+                "gradle:junit-platform-engine-1.10.5",
+                "gradle:mockito-junit-jupiter-5.11.0",
+                "gradle:junit-jupiter-params-5.10.5",
+                "gradle:junit-jupiter-api-5.10.5",
+                "gradle:junit-platform-commons-1.10.5",
+                "gradle:junit-platform-launcher-1.10.5",
+                "gradle:spring-webmvc-6.1.14",
+                "gradle:spring-security-web-6.3.4",
+                "gradle:spring-web-6.1.14",
+                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
+                "gradle:micrometer-jakarta9-1.13.6",
+                "gradle:spring-data-jpa-3.3.5",
+                "gradle:spring-security-config-6.3.4",
+                "gradle:spring-boot-test-autoconfigure-3.3.5",
+                "gradle:spring-boot-test-3.3.5",
+                "gradle:spring-boot-autoconfigure-3.3.5",
+                "gradle:spring-boot-actuator-3.3.5",
+                "gradle:spring-boot-3.3.5",
+                "gradle:spring-security-core-6.3.4",
+                "gradle:spring-context-6.1.14",
+                "gradle:micrometer-core-1.13.6",
+                "gradle:micrometer-observation-1.13.6",
+                "gradle:tomcat-embed-el-10.1.31",
+                "gradle:hibernate-validator-8.0.1.Final",
+                "gradle:hibernate-core-6.5.3.Final",
+                "gradle:spring-aspects-6.1.14",
+                "gradle:spring-aop-6.1.14",
+                "gradle:checker-qual-3.42.0",
+                "gradle:json-path-2.9.0",
+                "gradle:jaxb-runtime-4.0.5",
+                "gradle:jaxb-core-4.0.5",
+                "gradle:jakarta.xml.bind-api-4.0.2",
+                "gradle:json-smart-2.5.1",
+                "gradle:assertj-core-3.25.3",
+                "gradle:awaitility-4.2.2",
+                "gradle:hamcrest-2.2",
+                "gradle:mockito-core-5.11.0",
+                "gradle:jsonassert-1.5.3",
+                "gradle:spring-test-6.1.14",
+                "gradle:spring-orm-6.1.14",
+                "gradle:spring-jdbc-6.1.14",
+                "gradle:spring-data-commons-3.3.5",
+                "gradle:spring-tx-6.1.14",
+                "gradle:spring-beans-6.1.14",
+                "gradle:spring-expression-6.1.14",
+                "gradle:spring-core-6.1.14",
+                "gradle:xmlunit-core-2.9.1",
+                "gradle:jakarta.annotation-api-2.1.1",
+                "gradle:snakeyaml-2.2",
+                "gradle:jackson-datatype-jsr310-2.17.2",
+                "gradle:jackson-module-parameter-names-2.17.2",
+                "gradle:jackson-annotations-2.17.2",
+                "gradle:jackson-core-2.17.2",
+                "gradle:jackson-datatype-jdk8-2.17.2",
+                "gradle:jackson-databind-2.17.2",
+                "gradle:tomcat-embed-websocket-10.1.31",
+                "gradle:tomcat-embed-core-10.1.31",
+                "gradle:micrometer-commons-1.13.6",
+                "gradle:jakarta.validation-api-3.0.2",
+                "gradle:jboss-logging-3.5.3.Final",
+                "gradle:classmate-1.7.0",
+                "gradle:aspectjweaver-1.9.22.1",
+                "gradle:HikariCP-5.1.0",
+                "gradle:jakarta.persistence-api-3.1.0",
+                "gradle:jakarta.transaction-api-2.0.1",
+                "gradle:hibernate-commons-annotations-6.0.6.Final",
+                "gradle:jandex-3.1.2",
+                "gradle:byte-buddy-1.14.19",
+                "gradle:jakarta.inject-api-2.0.1",
+                "gradle:antlr4-runtime-4.13.0",
+                "gradle:logback-classic-1.5.11",
+                "gradle:log4j-to-slf4j-2.23.1",
+                "gradle:jul-to-slf4j-2.0.16",
+                "gradle:slf4j-api-2.0.16",
+                "gradle:angus-activation-2.0.2",
+                "gradle:jakarta.activation-api-2.1.3",
+                "gradle:accessors-smart-2.5.1",
+                "gradle:byte-buddy-agent-1.14.19",
+                "gradle:objenesis-3.3",
+                "gradle:android-json-0.0.20131108.vaadin1",
+                "gradle:spring-jcl-6.1.14",
+                "gradle:opentest4j-1.3.0",
+                "gradle:HdrHistogram-2.2.2",
+                "gradle:LatencyUtils-2.0.3",
+                "gradle:spring-security-crypto-6.3.4",
+                "gradle:asm-9.6",
+                "gradle:logback-core-1.5.11",
+                "gradle:log4j-api-2.23.1",
+                "gradle:txw2-4.0.5",
+                "gradle:istack-commons-runtime-4.1.2"
+              ]
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Runs this project as a Spring Boot application using the test runtime classpath.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:bootTestRun"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:bootTestRun"
+          }
+        },
+        "build": {
+          "cache": true,
+          "dependsOn": [
+            {
+              "target": "check"
+            },
+            {
+              "target": "assemble"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*.class",
+              "transitive": true
+            },
+            {
+              "dependentTasksOutputFiles": "**/*.jar",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Assembles and tests this project.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:build"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:build"
+          }
+        },
+        "buildDependents": {
+          "cache": true,
+          "dependsOn": [
+            {
+              "target": "build"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*.class",
+              "transitive": true
+            },
+            {
+              "dependentTasksOutputFiles": "**/*.jar",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Assembles and tests this project and all projects that depend on it.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:buildDependents"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:buildDependents"
+          }
+        },
+        "buildEnvironment": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays all buildscript dependencies declared in project ':services:reconciliation'.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:buildEnvironment"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:buildEnvironment"
+          }
+        },
+        "buildNeeded": {
+          "cache": true,
+          "dependsOn": [
+            {
+              "target": "build"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*.class",
+              "transitive": true
+            },
+            {
+              "dependentTasksOutputFiles": "**/*.jar",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Assembles and tests this project and all projects it depends on.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:buildNeeded"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:buildNeeded"
+          }
+        },
+        "check": {
+          "cache": true,
+          "dependsOn": [
+            {
+              "target": "test"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*.class",
+              "transitive": true
+            },
+            {
+              "dependentTasksOutputFiles": "**/*.jar",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Runs all checks.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:check"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:check"
+          }
+        },
+        "classes": {
+          "cache": true,
+          "dependsOn": [
+            {
+              "target": "compileJava"
+            },
+            {
+              "target": "processResources"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Assembles main classes.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:classes"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:classes"
+          }
+        },
+        "clean": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Deletes the build directory.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:clean"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:clean"
+          }
+        },
+        "compileJava": {
+          "cache": true,
+          "outputs": [
+            "{projectRoot}\\build\\classes\\java\\main",
+            "{projectRoot}\\build\\generated\\sources\\annotationProcessor\\java\\main",
+            "{projectRoot}\\build\\generated\\sources\\headers\\java\\main",
+            "{projectRoot}\\build\\tmp\\compileJava\\previous-compilation-data.bin"
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*.class",
+              "transitive": true
+            },
+            {
+              "externalDependencies": [
+                "gradle:spring-boot-starter-web-3.3.5",
+                "gradle:spring-boot-starter-actuator-3.3.5",
+                "gradle:spring-boot-starter-validation-3.3.5",
+                "gradle:spring-boot-starter-data-jpa-3.3.5",
+                "gradle:spring-boot-starter-security-3.3.5",
+                "gradle:spring-boot-starter-json-3.3.5",
+                "gradle:spring-boot-starter-aop-3.3.5",
+                "gradle:spring-boot-starter-jdbc-3.3.5",
+                "gradle:spring-boot-starter-3.3.5",
+                "gradle:spring-boot-starter-tomcat-3.3.5",
+                "gradle:spring-webmvc-6.1.14",
+                "gradle:spring-security-web-6.3.4",
+                "gradle:spring-web-6.1.14",
+                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
+                "gradle:micrometer-jakarta9-1.13.6",
+                "gradle:spring-data-jpa-3.3.5",
+                "gradle:spring-security-config-6.3.4",
+                "gradle:spring-boot-autoconfigure-3.3.5",
+                "gradle:spring-boot-actuator-3.3.5",
+                "gradle:spring-boot-3.3.5",
+                "gradle:spring-security-core-6.3.4",
+                "gradle:spring-context-6.1.14",
+                "gradle:micrometer-core-1.13.6",
+                "gradle:micrometer-observation-1.13.6",
+                "gradle:tomcat-embed-el-10.1.31",
+                "gradle:hibernate-validator-8.0.1.Final",
+                "gradle:hibernate-core-6.5.3.Final",
+                "gradle:spring-aspects-6.1.14",
+                "gradle:spring-aop-6.1.14",
+                "gradle:spring-boot-starter-logging-3.3.5",
+                "gradle:jakarta.annotation-api-2.1.1",
+                "gradle:spring-orm-6.1.14",
+                "gradle:spring-jdbc-6.1.14",
+                "gradle:spring-data-commons-3.3.5",
+                "gradle:spring-tx-6.1.14",
+                "gradle:spring-beans-6.1.14",
+                "gradle:spring-expression-6.1.14",
+                "gradle:spring-core-6.1.14",
+                "gradle:snakeyaml-2.2",
+                "gradle:jackson-datatype-jsr310-2.17.2",
+                "gradle:jackson-module-parameter-names-2.17.2",
+                "gradle:jackson-annotations-2.17.2",
+                "gradle:jackson-core-2.17.2",
+                "gradle:jackson-datatype-jdk8-2.17.2",
+                "gradle:jackson-databind-2.17.2",
+                "gradle:tomcat-embed-websocket-10.1.31",
+                "gradle:tomcat-embed-core-10.1.31",
+                "gradle:micrometer-commons-1.13.6",
+                "gradle:jakarta.validation-api-3.0.2",
+                "gradle:jboss-logging-3.5.3.Final",
+                "gradle:classmate-1.7.0",
+                "gradle:aspectjweaver-1.9.22.1",
+                "gradle:HikariCP-5.1.0",
+                "gradle:jakarta.persistence-api-3.1.0",
+                "gradle:jakarta.transaction-api-2.0.1",
+                "gradle:antlr4-runtime-4.13.0",
+                "gradle:logback-classic-1.5.11",
+                "gradle:log4j-to-slf4j-2.23.1",
+                "gradle:jul-to-slf4j-2.0.16",
+                "gradle:slf4j-api-2.0.16",
+                "gradle:spring-jcl-6.1.14",
+                "gradle:spring-security-crypto-6.3.4",
+                "gradle:logback-core-1.5.11",
+                "gradle:log4j-api-2.23.1"
+              ]
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Compiles main Java source.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:compileJava"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:compileJava"
+          }
+        },
+        "compileTestJava": {
+          "cache": true,
+          "outputs": [
+            "{projectRoot}\\build\\classes\\java\\test",
+            "{projectRoot}\\build\\generated\\sources\\annotationProcessor\\java\\test",
+            "{projectRoot}\\build\\generated\\sources\\headers\\java\\test",
+            "{projectRoot}\\build\\tmp\\compileTestJava\\previous-compilation-data.bin"
+          ],
+          "dependsOn": [
+            {
+              "target": "classes"
+            },
+            {
+              "target": "compileJava"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*",
+              "transitive": true
+            },
+            {
+              "externalDependencies": [
+                "gradle:spring-boot-starter-web-3.3.5",
+                "gradle:spring-boot-starter-actuator-3.3.5",
+                "gradle:spring-boot-starter-validation-3.3.5",
+                "gradle:spring-boot-starter-data-jpa-3.3.5",
+                "gradle:spring-boot-starter-security-3.3.5",
+                "gradle:spring-boot-starter-test-3.3.5",
+                "gradle:spring-boot-starter-json-3.3.5",
+                "gradle:spring-boot-starter-aop-3.3.5",
+                "gradle:spring-boot-starter-jdbc-3.3.5",
+                "gradle:spring-boot-starter-3.3.5",
+                "gradle:spring-boot-starter-tomcat-3.3.5",
+                "gradle:spring-webmvc-6.1.14",
+                "gradle:spring-security-web-6.3.4",
+                "gradle:spring-web-6.1.14",
+                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
+                "gradle:micrometer-jakarta9-1.13.6",
+                "gradle:spring-data-jpa-3.3.5",
+                "gradle:spring-security-config-6.3.4",
+                "gradle:spring-boot-test-autoconfigure-3.3.5",
+                "gradle:spring-boot-test-3.3.5",
+                "gradle:spring-boot-autoconfigure-3.3.5",
+                "gradle:spring-boot-actuator-3.3.5",
+                "gradle:spring-boot-3.3.5",
+                "gradle:spring-security-core-6.3.4",
+                "gradle:spring-context-6.1.14",
+                "gradle:micrometer-core-1.13.6",
+                "gradle:micrometer-observation-1.13.6",
+                "gradle:tomcat-embed-el-10.1.31",
+                "gradle:hibernate-validator-8.0.1.Final",
+                "gradle:hibernate-core-6.5.3.Final",
+                "gradle:spring-aspects-6.1.14",
+                "gradle:spring-aop-6.1.14",
+                "gradle:json-path-2.9.0",
+                "gradle:jakarta.xml.bind-api-4.0.2",
+                "gradle:json-smart-2.5.1",
+                "gradle:assertj-core-3.25.3",
+                "gradle:awaitility-4.2.2",
+                "gradle:hamcrest-2.2",
+                "gradle:junit-jupiter-params-5.10.5",
+                "gradle:junit-jupiter-api-5.10.5",
+                "gradle:junit-platform-commons-1.10.5",
+                "gradle:junit-jupiter-5.10.5",
+                "gradle:mockito-junit-jupiter-5.11.0",
+                "gradle:mockito-core-5.11.0",
+                "gradle:jsonassert-1.5.3",
+                "gradle:spring-test-6.1.14",
+                "gradle:spring-orm-6.1.14",
+                "gradle:spring-jdbc-6.1.14",
+                "gradle:spring-data-commons-3.3.5",
+                "gradle:spring-tx-6.1.14",
+                "gradle:spring-beans-6.1.14",
+                "gradle:spring-expression-6.1.14",
+                "gradle:spring-core-6.1.14",
+                "gradle:xmlunit-core-2.9.1",
+                "gradle:spring-boot-starter-logging-3.3.5",
+                "gradle:jakarta.annotation-api-2.1.1",
+                "gradle:snakeyaml-2.2",
+                "gradle:jackson-datatype-jsr310-2.17.2",
+                "gradle:jackson-module-parameter-names-2.17.2",
+                "gradle:jackson-annotations-2.17.2",
+                "gradle:jackson-core-2.17.2",
+                "gradle:jackson-datatype-jdk8-2.17.2",
+                "gradle:jackson-databind-2.17.2",
+                "gradle:tomcat-embed-websocket-10.1.31",
+                "gradle:tomcat-embed-core-10.1.31",
+                "gradle:micrometer-commons-1.13.6",
+                "gradle:jakarta.validation-api-3.0.2",
+                "gradle:jboss-logging-3.5.3.Final",
+                "gradle:classmate-1.7.0",
+                "gradle:aspectjweaver-1.9.22.1",
+                "gradle:HikariCP-5.1.0",
+                "gradle:jakarta.persistence-api-3.1.0",
+                "gradle:jakarta.transaction-api-2.0.1",
+                "gradle:antlr4-runtime-4.13.0",
+                "gradle:logback-classic-1.5.11",
+                "gradle:log4j-to-slf4j-2.23.1",
+                "gradle:jul-to-slf4j-2.0.16",
+                "gradle:slf4j-api-2.0.16",
+                "gradle:jakarta.activation-api-2.1.3",
+                "gradle:accessors-smart-2.5.1",
+                "gradle:byte-buddy-1.14.19",
+                "gradle:byte-buddy-agent-1.14.19",
+                "gradle:android-json-0.0.20131108.vaadin1",
+                "gradle:spring-jcl-6.1.14",
+                "gradle:spring-security-crypto-6.3.4",
+                "gradle:asm-9.6",
+                "gradle:opentest4j-1.3.0",
+                "gradle:apiguardian-api-1.1.2",
+                "gradle:logback-core-1.5.11",
+                "gradle:log4j-api-2.23.1"
+              ]
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Compiles test Java source.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:compileTestJava"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:compileTestJava"
+          }
+        },
+        "components": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays the components produced by project ':services:reconciliation'. [deprecated]",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:components"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:components"
+          }
+        },
+        "dependencies": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays all dependencies declared in project ':services:reconciliation'.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:dependencies"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:dependencies"
+          }
+        },
+        "dependencyInsight": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays the insight into a specific dependency in project ':services:reconciliation'.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:dependencyInsight"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:dependencyInsight"
+          }
+        },
+        "dependencyManagement": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays the dependency management declared in project ':services:reconciliation'.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:dependencyManagement"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:dependencyManagement"
+          }
+        },
+        "dependentComponents": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays the dependent components of components in project ':services:reconciliation'. [deprecated]",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:dependentComponents"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:dependentComponents"
+          }
+        },
+        "help": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays a help message.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:help"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:help"
+          }
+        },
+        "jar": {
+          "cache": true,
+          "outputs": [
+            "{projectRoot}\\build\\libs\\reconciliation-0.1.0-SNAPSHOT-plain.jar"
+          ],
+          "dependsOn": [
+            {
+              "target": "classes"
+            },
+            {
+              "target": "compileJava"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Assembles a jar archive containing the classes of the 'main' feature.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:jar"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:jar"
+          }
+        },
+        "javaToolchains": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays the detected java toolchains.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:javaToolchains"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:javaToolchains"
+          }
+        },
+        "javadoc": {
+          "cache": true,
+          "outputs": [
+            "{projectRoot}\\build\\docs\\javadoc"
+          ],
+          "dependsOn": [
+            {
+              "target": "classes"
+            },
+            {
+              "target": "compileJava"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*",
+              "transitive": true
+            },
+            {
+              "externalDependencies": [
+                "gradle:spring-boot-starter-web-3.3.5",
+                "gradle:spring-boot-starter-actuator-3.3.5",
+                "gradle:spring-boot-starter-validation-3.3.5",
+                "gradle:spring-boot-starter-data-jpa-3.3.5",
+                "gradle:spring-boot-starter-security-3.3.5",
+                "gradle:spring-boot-starter-json-3.3.5",
+                "gradle:spring-boot-starter-aop-3.3.5",
+                "gradle:spring-boot-starter-jdbc-3.3.5",
+                "gradle:spring-boot-starter-3.3.5",
+                "gradle:spring-boot-starter-tomcat-3.3.5",
+                "gradle:spring-webmvc-6.1.14",
+                "gradle:spring-security-web-6.3.4",
+                "gradle:spring-web-6.1.14",
+                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
+                "gradle:micrometer-jakarta9-1.13.6",
+                "gradle:spring-data-jpa-3.3.5",
+                "gradle:spring-security-config-6.3.4",
+                "gradle:spring-boot-autoconfigure-3.3.5",
+                "gradle:spring-boot-actuator-3.3.5",
+                "gradle:spring-boot-3.3.5",
+                "gradle:spring-security-core-6.3.4",
+                "gradle:spring-context-6.1.14",
+                "gradle:micrometer-core-1.13.6",
+                "gradle:micrometer-observation-1.13.6",
+                "gradle:tomcat-embed-el-10.1.31",
+                "gradle:hibernate-validator-8.0.1.Final",
+                "gradle:hibernate-core-6.5.3.Final",
+                "gradle:spring-aspects-6.1.14",
+                "gradle:spring-aop-6.1.14",
+                "gradle:spring-boot-starter-logging-3.3.5",
+                "gradle:jakarta.annotation-api-2.1.1",
+                "gradle:spring-orm-6.1.14",
+                "gradle:spring-jdbc-6.1.14",
+                "gradle:spring-data-commons-3.3.5",
+                "gradle:spring-tx-6.1.14",
+                "gradle:spring-beans-6.1.14",
+                "gradle:spring-expression-6.1.14",
+                "gradle:spring-core-6.1.14",
+                "gradle:snakeyaml-2.2",
+                "gradle:jackson-datatype-jsr310-2.17.2",
+                "gradle:jackson-module-parameter-names-2.17.2",
+                "gradle:jackson-annotations-2.17.2",
+                "gradle:jackson-core-2.17.2",
+                "gradle:jackson-datatype-jdk8-2.17.2",
+                "gradle:jackson-databind-2.17.2",
+                "gradle:tomcat-embed-websocket-10.1.31",
+                "gradle:tomcat-embed-core-10.1.31",
+                "gradle:micrometer-commons-1.13.6",
+                "gradle:jakarta.validation-api-3.0.2",
+                "gradle:jboss-logging-3.5.3.Final",
+                "gradle:classmate-1.7.0",
+                "gradle:aspectjweaver-1.9.22.1",
+                "gradle:HikariCP-5.1.0",
+                "gradle:jakarta.persistence-api-3.1.0",
+                "gradle:jakarta.transaction-api-2.0.1",
+                "gradle:antlr4-runtime-4.13.0",
+                "gradle:logback-classic-1.5.11",
+                "gradle:log4j-to-slf4j-2.23.1",
+                "gradle:jul-to-slf4j-2.0.16",
+                "gradle:slf4j-api-2.0.16",
+                "gradle:spring-jcl-6.1.14",
+                "gradle:spring-security-crypto-6.3.4",
+                "gradle:logback-core-1.5.11",
+                "gradle:log4j-api-2.23.1"
+              ]
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Generates Javadoc API documentation for the 'main' feature.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:javadoc"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:javadoc"
+          }
+        },
+        "model": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays the configuration model of project ':services:reconciliation'. [deprecated]",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:model"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:model"
+          }
+        },
+        "nxProjectGraph": {
+          "cache": true,
+          "dependsOn": [
+            {
+              "target": "nxProjectReport"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*.json",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Create Nx project graph for reconciliation",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:nxProjectGraph"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:nxProjectGraph",
+            "includeDependsOnTasks": [
+              ":services:reconciliation:nxProjectReport"
+            ]
+          }
+        },
+        "nxProjectReport": {
+          "cache": true,
+          "outputs": [
+            "{projectRoot}\\build\\nx\\reconciliation.json"
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Create Nx project report for reconciliation",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:nxProjectReport"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:nxProjectReport"
+          }
+        },
+        "outgoingVariants": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays the outgoing variants of project ':services:reconciliation'.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:outgoingVariants"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:outgoingVariants"
+          }
+        },
+        "processResources": {
+          "cache": true,
+          "outputs": [
+            "{projectRoot}\\build\\resources\\main"
+          ],
+          "inputs": [
+            {
+              "fileset": "{projectRoot}\\src\\main\\resources/**/*",
+              "includeIgnored": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Processes main resources.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:processResources"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:processResources"
+          }
+        },
+        "processTestResources": {
+          "cache": true,
+          "outputs": [
+            "{projectRoot}\\build\\resources\\test"
+          ],
+          "inputs": [
+            {
+              "fileset": "{projectRoot}\\src\\test\\resources/**/*",
+              "includeIgnored": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Processes test resources.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:processTestResources"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:processTestResources"
+          }
+        },
+        "projects": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays the sub-projects of project ':services:reconciliation'.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:projects"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:projects"
+          }
+        },
+        "properties": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays the properties of project ':services:reconciliation'.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:properties"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:properties"
+          }
+        },
+        "resolvableConfigurations": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays the configurations that can be resolved in project ':services:reconciliation'.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:resolvableConfigurations"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:resolvableConfigurations"
+          }
+        },
+        "resolveMainClassName": {
+          "cache": true,
+          "outputs": [
+            "{projectRoot}\\build\\resolvedMainClassName"
+          ],
+          "dependsOn": [
+            {
+              "target": "classes"
+            },
+            {
+              "target": "compileJava"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Resolves the name of the application's main class.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:resolveMainClassName"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:resolveMainClassName"
+          }
+        },
+        "resolveTestMainClassName": {
+          "cache": true,
+          "outputs": [
+            "{projectRoot}\\build\\resolvedMainTestClassName"
+          ],
+          "dependsOn": [
+            {
+              "target": "testClasses"
+            },
+            {
+              "target": "compileTestJava"
+            },
+            {
+              "target": "classes"
+            },
+            {
+              "target": "compileJava"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Resolves the name of the application's test main class.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:resolveTestMainClassName"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:resolveTestMainClassName"
+          }
+        },
+        "tasks": {
+          "cache": true,
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Displays the tasks runnable from project ':services:reconciliation'.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:tasks"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:tasks"
+          }
+        },
+        "test": {
+          "cache": true,
+          "outputs": [
+            "{projectRoot}\\build\\test-results\\test\\binary",
+            "{projectRoot}\\build\\reports\\tests\\test",
+            "{projectRoot}\\build\\test-results\\test"
+          ],
+          "dependsOn": [
+            {
+              "target": "compileTestJava"
+            },
+            {
+              "target": "testClasses"
+            },
+            {
+              "target": "classes"
+            },
+            {
+              "target": "compileJava"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*",
+              "transitive": true
+            },
+            {
+              "externalDependencies": [
+                "gradle:spring-boot-starter-web-3.3.5",
+                "gradle:spring-boot-starter-actuator-3.3.5",
+                "gradle:spring-boot-starter-validation-3.3.5",
+                "gradle:spring-boot-starter-data-jpa-3.3.5",
+                "gradle:spring-boot-starter-security-3.3.5",
+                "gradle:postgresql-42.7.4",
+                "gradle:spring-boot-starter-test-3.3.5",
+                "gradle:h2-2.2.224",
+                "gradle:junit-jupiter-5.10.5",
+                "gradle:junit-jupiter-engine-5.10.5",
+                "gradle:junit-platform-engine-1.10.5",
+                "gradle:mockito-junit-jupiter-5.11.0",
+                "gradle:junit-jupiter-params-5.10.5",
+                "gradle:junit-jupiter-api-5.10.5",
+                "gradle:junit-platform-commons-1.10.5",
+                "gradle:junit-platform-launcher-1.10.5",
+                "gradle:spring-boot-starter-json-3.3.5",
+                "gradle:spring-boot-starter-aop-3.3.5",
+                "gradle:spring-boot-starter-jdbc-3.3.5",
+                "gradle:spring-boot-starter-3.3.5",
+                "gradle:spring-boot-starter-tomcat-3.3.5",
+                "gradle:spring-webmvc-6.1.14",
+                "gradle:spring-security-web-6.3.4",
+                "gradle:spring-web-6.1.14",
+                "gradle:spring-boot-actuator-autoconfigure-3.3.5",
+                "gradle:micrometer-jakarta9-1.13.6",
+                "gradle:spring-data-jpa-3.3.5",
+                "gradle:spring-security-config-6.3.4",
+                "gradle:spring-boot-test-autoconfigure-3.3.5",
+                "gradle:spring-boot-test-3.3.5",
+                "gradle:spring-boot-autoconfigure-3.3.5",
+                "gradle:spring-boot-actuator-3.3.5",
+                "gradle:spring-boot-3.3.5",
+                "gradle:spring-security-core-6.3.4",
+                "gradle:spring-context-6.1.14",
+                "gradle:micrometer-core-1.13.6",
+                "gradle:micrometer-observation-1.13.6",
+                "gradle:tomcat-embed-el-10.1.31",
+                "gradle:hibernate-validator-8.0.1.Final",
+                "gradle:hibernate-core-6.5.3.Final",
+                "gradle:spring-aspects-6.1.14",
+                "gradle:spring-aop-6.1.14",
+                "gradle:checker-qual-3.42.0",
+                "gradle:json-path-2.9.0",
+                "gradle:jaxb-runtime-4.0.5",
+                "gradle:jaxb-core-4.0.5",
+                "gradle:jakarta.xml.bind-api-4.0.2",
+                "gradle:json-smart-2.5.1",
+                "gradle:assertj-core-3.25.3",
+                "gradle:awaitility-4.2.2",
+                "gradle:hamcrest-2.2",
+                "gradle:mockito-core-5.11.0",
+                "gradle:jsonassert-1.5.3",
+                "gradle:spring-test-6.1.14",
+                "gradle:spring-orm-6.1.14",
+                "gradle:spring-jdbc-6.1.14",
+                "gradle:spring-data-commons-3.3.5",
+                "gradle:spring-tx-6.1.14",
+                "gradle:spring-beans-6.1.14",
+                "gradle:spring-expression-6.1.14",
+                "gradle:spring-core-6.1.14",
+                "gradle:xmlunit-core-2.9.1",
+                "gradle:spring-boot-starter-logging-3.3.5",
+                "gradle:jakarta.annotation-api-2.1.1",
+                "gradle:snakeyaml-2.2",
+                "gradle:jackson-datatype-jsr310-2.17.2",
+                "gradle:jackson-module-parameter-names-2.17.2",
+                "gradle:jackson-annotations-2.17.2",
+                "gradle:jackson-core-2.17.2",
+                "gradle:jackson-datatype-jdk8-2.17.2",
+                "gradle:jackson-databind-2.17.2",
+                "gradle:tomcat-embed-websocket-10.1.31",
+                "gradle:tomcat-embed-core-10.1.31",
+                "gradle:micrometer-commons-1.13.6",
+                "gradle:jakarta.validation-api-3.0.2",
+                "gradle:jboss-logging-3.5.3.Final",
+                "gradle:classmate-1.7.0",
+                "gradle:aspectjweaver-1.9.22.1",
+                "gradle:HikariCP-5.1.0",
+                "gradle:jakarta.persistence-api-3.1.0",
+                "gradle:jakarta.transaction-api-2.0.1",
+                "gradle:hibernate-commons-annotations-6.0.6.Final",
+                "gradle:jandex-3.1.2",
+                "gradle:byte-buddy-1.14.19",
+                "gradle:jakarta.inject-api-2.0.1",
+                "gradle:antlr4-runtime-4.13.0",
+                "gradle:logback-classic-1.5.11",
+                "gradle:log4j-to-slf4j-2.23.1",
+                "gradle:jul-to-slf4j-2.0.16",
+                "gradle:slf4j-api-2.0.16",
+                "gradle:angus-activation-2.0.2",
+                "gradle:jakarta.activation-api-2.1.3",
+                "gradle:accessors-smart-2.5.1",
+                "gradle:byte-buddy-agent-1.14.19",
+                "gradle:objenesis-3.3",
+                "gradle:android-json-0.0.20131108.vaadin1",
+                "gradle:spring-jcl-6.1.14",
+                "gradle:opentest4j-1.3.0",
+                "gradle:HdrHistogram-2.2.2",
+                "gradle:LatencyUtils-2.0.3",
+                "gradle:spring-security-crypto-6.3.4",
+                "gradle:asm-9.6",
+                "gradle:logback-core-1.5.11",
+                "gradle:log4j-api-2.23.1",
+                "gradle:txw2-4.0.5",
+                "gradle:istack-commons-runtime-4.1.2"
+              ]
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Runs the test suite.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:test"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:test"
+          }
+        },
+        "testClasses": {
+          "cache": true,
+          "dependsOn": [
+            {
+              "target": "processTestResources"
+            },
+            {
+              "target": "compileTestJava"
+            }
+          ],
+          "inputs": [
+            {
+              "dependentTasksOutputFiles": "**/*",
+              "transitive": true
+            }
+          ],
+          "executor": "@nx/gradle:gradle",
+          "metadata": {
+            "description": "Assembles test classes.",
+            "technologies": [
+              "gradle"
+            ],
+            "help": {
+              "command": ".\\gradlew.bat help --task :services:reconciliation:testClasses"
+            }
+          },
+          "options": {
+            "taskName": ":services:reconciliation:testClasses"
+          }
+        }
+      },
+      "metadata": {
+        "targetGroups": {
+          "build": [
+            "assemble",
+            "bootBuildImage",
+            "bootJar",
+            "build",
+            "buildDependents",
+            "buildNeeded",
+            "classes",
+            "clean",
+            "jar",
+            "resolveMainClassName",
+            "resolveTestMainClassName",
+            "testClasses"
+          ],
+          "application": [
+            "bootRun",
+            "bootTestRun"
+          ],
+          "help": [
+            "buildEnvironment",
+            "dependencies",
+            "dependencyInsight",
+            "dependencyManagement",
+            "help",
+            "javaToolchains",
+            "outgoingVariants",
+            "projects",
+            "properties",
+            "resolvableConfigurations",
+            "tasks"
+          ],
+          "verification": [
+            "check",
+            "test"
+          ],
+          "documentation": [
+            "javadoc"
+          ],
+          "Reporting": [
+            "nxProjectGraph",
+            "nxProjectReport"
+          ]
+        },
+        "technologies": [
+          "gradle"
+        ]
+      },
+      "name": ":services:reconciliation"
     },
     "backend/services/organization": {
       "targets": {
@@ -17578,17 +17578,17 @@
             {
               "target": "nxProjectGraph",
               "projects": [
-                ":services:consumption",
-                ":services:notification",
-                ":services:catalog",
-                ":services:analytics",
-                ":services:organization",
-                ":services:agreement",
-                ":services:reconciliation",
                 ":services:campaign",
                 ":services:workforce",
+                ":services:reconciliation",
+                ":services:notification",
+                ":services:consumption",
+                ":services:organization",
+                ":services:agreement",
+                ":services:integration",
                 ":services:identity",
-                ":services:integration"
+                ":services:analytics",
+                ":services:catalog"
               ]
             }
           ],
@@ -17624,17 +17624,17 @@
             {
               "target": "nxProjectReport",
               "projects": [
-                ":services:workforce",
-                ":services:catalog",
-                ":services:agreement",
-                ":services:consumption",
                 ":services:notification",
-                ":services:identity",
-                ":services:campaign",
+                ":services:consumption",
+                ":services:integration",
                 ":services:organization",
+                ":services:campaign",
                 ":services:reconciliation",
+                ":services:agreement",
+                ":services:catalog",
+                ":services:identity",
                 ":services:analytics",
-                ":services:integration"
+                ":services:workforce"
               ]
             }
           ],
@@ -17862,7 +17862,7 @@
           "cache": true,
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Displays all buildscript dependencies declared in root project 'backend'.",
+            "description": "Displays all buildscript dependencies declared in root project 'farmalink-backend'.",
             "technologies": [
               "gradle"
             ],
@@ -18050,7 +18050,7 @@
           "cache": true,
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Displays the components produced by root project 'backend'. [deprecated]",
+            "description": "Displays the components produced by root project 'farmalink-backend'. [deprecated]",
             "technologies": [
               "gradle"
             ],
@@ -18066,7 +18066,7 @@
           "cache": true,
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Displays all dependencies declared in root project 'backend'.",
+            "description": "Displays all dependencies declared in root project 'farmalink-backend'.",
             "technologies": [
               "gradle"
             ],
@@ -18082,7 +18082,7 @@
           "cache": true,
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Displays the insight into a specific dependency in root project 'backend'.",
+            "description": "Displays the insight into a specific dependency in root project 'farmalink-backend'.",
             "technologies": [
               "gradle"
             ],
@@ -18098,7 +18098,7 @@
           "cache": true,
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Displays the dependent components of components in root project 'backend'. [deprecated]",
+            "description": "Displays the dependent components of components in root project 'farmalink-backend'. [deprecated]",
             "technologies": [
               "gradle"
             ],
@@ -18145,7 +18145,7 @@
         "jar": {
           "cache": true,
           "outputs": [
-            "{projectRoot}\\build\\libs\\backend.jar"
+            "{projectRoot}\\build\\libs\\farmalink-backend.jar"
           ],
           "dependsOn": [
             {
@@ -18228,7 +18228,7 @@
           "cache": true,
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Displays the configuration model of root project 'backend'. [deprecated]",
+            "description": "Displays the configuration model of root project 'farmalink-backend'. [deprecated]",
             "technologies": [
               "gradle"
             ],
@@ -18249,18 +18249,18 @@
             {
               "target": "nxProjectGraph",
               "projects": [
-                ":services:consumption",
+                ":services:campaign",
+                ":services:reconciliation",
                 ":services:notification",
-                ":services",
-                ":services:catalog",
-                ":services:analytics",
+                ":services:workforce",
+                ":services:consumption",
                 ":services:organization",
                 ":services:agreement",
-                ":services:reconciliation",
-                ":services:campaign",
-                ":services:workforce",
+                ":services:integration",
                 ":services:identity",
-                ":services:integration"
+                ":services:analytics",
+                ":services:catalog",
+                ":services"
               ]
             }
           ],
@@ -18272,7 +18272,7 @@
           ],
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Create Nx project graph for backend",
+            "description": "Create Nx project graph for farmalink-backend",
             "technologies": [
               "gradle"
             ],
@@ -18290,24 +18290,24 @@
         "nxProjectReport": {
           "cache": true,
           "outputs": [
-            "{projectRoot}\\build\\nx\\backend.json"
+            "{projectRoot}\\build\\nx\\farmalink-backend.json"
           ],
           "dependsOn": [
             {
               "target": "nxProjectReport",
               "projects": [
-                ":services",
-                ":services:agreement",
-                ":services:consumption",
-                ":services:identity",
-                ":services:campaign",
-                ":services:organization",
                 ":services:integration",
-                ":services:workforce",
-                ":services:catalog",
-                ":services:notification",
+                ":services:organization",
+                ":services:campaign",
                 ":services:reconciliation",
-                ":services:analytics"
+                ":services:agreement",
+                ":services:catalog",
+                ":services:identity",
+                ":services:analytics",
+                ":services:notification",
+                ":services:consumption",
+                ":services",
+                ":services:workforce"
               ]
             }
           ],
@@ -18319,7 +18319,7 @@
           ],
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Create Nx project report for backend",
+            "description": "Create Nx project report for farmalink-backend",
             "technologies": [
               "gradle"
             ],
@@ -18335,7 +18335,7 @@
           "cache": true,
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Displays the outgoing variants of root project 'backend'.",
+            "description": "Displays the outgoing variants of root project 'farmalink-backend'.",
             "technologies": [
               "gradle"
             ],
@@ -18417,7 +18417,7 @@
           "cache": true,
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Displays the sub-projects of root project 'backend'.",
+            "description": "Displays the sub-projects of root project 'farmalink-backend'.",
             "technologies": [
               "gradle"
             ],
@@ -18433,7 +18433,7 @@
           "cache": true,
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Displays the properties of root project 'backend'.",
+            "description": "Displays the properties of root project 'farmalink-backend'.",
             "technologies": [
               "gradle"
             ],
@@ -18449,7 +18449,7 @@
           "cache": true,
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Displays the configurations that can be resolved in root project 'backend'.",
+            "description": "Displays the configurations that can be resolved in root project 'farmalink-backend'.",
             "technologies": [
               "gradle"
             ],
@@ -18465,7 +18465,7 @@
           "cache": true,
           "executor": "@nx/gradle:gradle",
           "metadata": {
-            "description": "Displays the tasks runnable from root project 'backend' (some of the displayed tasks may belong to subprojects).",
+            "description": "Displays the tasks runnable from root project 'farmalink-backend' (some of the displayed tasks may belong to subprojects).",
             "technologies": [
               "gradle"
             ],
@@ -18635,13 +18635,23 @@
           "gradle"
         ]
       },
-      "name": "backend"
+      "name": "farmalink-backend"
     }
   },
   "dependencies": [
     {
       "source": "backend/services",
-      "target": "backend/services/consumption",
+      "target": "backend/services/campaign",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend/services",
+      "target": "backend/services/workforce",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend/services",
+      "target": "backend/services/reconciliation",
       "sourceFile": "backend/build.gradle"
     },
     {
@@ -18651,12 +18661,7 @@
     },
     {
       "source": "backend/services",
-      "target": "backend/services/catalog",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend/services",
-      "target": "backend/services/analytics",
+      "target": "backend/services/consumption",
       "sourceFile": "backend/build.gradle"
     },
     {
@@ -18671,17 +18676,7 @@
     },
     {
       "source": "backend/services",
-      "target": "backend/services/reconciliation",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend/services",
-      "target": "backend/services/campaign",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend/services",
-      "target": "backend/services/workforce",
+      "target": "backend/services/integration",
       "sourceFile": "backend/build.gradle"
     },
     {
@@ -18691,7 +18686,32 @@
     },
     {
       "source": "backend/services",
-      "target": "backend/services/integration",
+      "target": "backend/services/analytics",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend/services",
+      "target": "backend/services/catalog",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend",
+      "target": "backend/services/campaign",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend",
+      "target": "backend/services/reconciliation",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend",
+      "target": "backend/services/notification",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend",
+      "target": "backend/services/workforce",
       "sourceFile": "backend/build.gradle"
     },
     {
@@ -18701,57 +18721,37 @@
     },
     {
       "source": "backend",
-      "target": "backend/services/notification",
+      "target": "backend/services/organization",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend",
+      "target": "backend/services/agreement",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend",
+      "target": "backend/services/integration",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend",
+      "target": "backend/services/identity",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend",
+      "target": "backend/services/analytics",
+      "sourceFile": "backend/build.gradle"
+    },
+    {
+      "source": "backend",
+      "target": "backend/services/catalog",
       "sourceFile": "backend/build.gradle"
     },
     {
       "source": "backend",
       "target": "backend/services",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend",
-      "target": "backend/services/catalog",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend",
-      "target": "backend/services/analytics",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend",
-      "target": "backend/services/organization",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend",
-      "target": "backend/services/agreement",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend",
-      "target": "backend/services/reconciliation",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend",
-      "target": "backend/services/campaign",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend",
-      "target": "backend/services/workforce",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend",
-      "target": "backend/services/identity",
-      "sourceFile": "backend/build.gradle"
-    },
-    {
-      "source": "backend",
-      "target": "backend/services/integration",
       "sourceFile": "backend/build.gradle"
     }
   ],
@@ -19728,17 +19728,11 @@
     "backend/services/consumption/build.gradle",
     "backend/services/identity/build.gradle",
     "backend/services/integration/build.gradle",
-    "backend/services/reconciliation/build.gradle",
     "backend/services/notification/build.gradle",
+    "backend/services/reconciliation/build.gradle",
     "backend/services/organization/build.gradle",
     "backend/services/workforce/build.gradle",
-    "backend/build.gradle",
-    "frontend/mobile/android/app/build.gradle",
-    "frontend/mobile/node_modules/@capacitor/android/capacitor/build.gradle",
-    "frontend/mobile/node_modules/@capacitor/splash-screen/android/build.gradle",
-    "frontend/mobile/node_modules/@capacitor/status-bar/android/build.gradle",
-    "frontend/mobile/android/capacitor-cordova-android-plugins/build.gradle",
-    "frontend/mobile/android/build.gradle"
+    "backend/build.gradle"
   ],
   "buildFileByProjectRoot": {
     "backend/services/agreement": "backend/services/agreement/build.gradle",
@@ -19748,8 +19742,8 @@
     "backend/services/consumption": "backend/services/consumption/build.gradle",
     "backend/services/identity": "backend/services/identity/build.gradle",
     "backend/services/integration": "backend/services/integration/build.gradle",
-    "backend/services/reconciliation": "backend/services/reconciliation/build.gradle",
     "backend/services/notification": "backend/services/notification/build.gradle",
+    "backend/services/reconciliation": "backend/services/reconciliation/build.gradle",
     "backend/services/organization": "backend/services/organization/build.gradle",
     "backend/services/workforce": "backend/services/workforce/build.gradle",
     "backend/services": "backend/build.gradle",

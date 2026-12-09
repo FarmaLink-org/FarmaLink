@@ -60,10 +60,10 @@
             "cache": true,
             "dependsOn": [
               {
-                "target": "bootJar"
+                "target": "jar"
               },
               {
-                "target": "jar"
+                "target": "bootJar"
               }
             ],
             "inputs": [
@@ -4695,10 +4695,10 @@
             "cache": true,
             "dependsOn": [
               {
-                "target": "bootJar"
+                "target": "jar"
               },
               {
-                "target": "jar"
+                "target": "bootJar"
               }
             ],
             "inputs": [
@@ -9318,10 +9318,10 @@
             "cache": true,
             "dependsOn": [
               {
-                "target": "jar"
+                "target": "bootJar"
               },
               {
-                "target": "bootJar"
+                "target": "jar"
               }
             ],
             "inputs": [
@@ -12400,10 +12400,10 @@
             "cache": true,
             "dependsOn": [
               {
-                "target": "jar"
+                "target": "bootJar"
               },
               {
-                "target": "bootJar"
+                "target": "jar"
               }
             ],
             "inputs": [
@@ -17158,17 +17158,17 @@
               {
                 "target": "nxProjectGraph",
                 "projects": [
-                  ":services:consumption",
-                  ":services:notification",
-                  ":services:catalog",
-                  ":services:analytics",
-                  ":services:organization",
-                  ":services:agreement",
-                  ":services:reconciliation",
                   ":services:campaign",
                   ":services:workforce",
+                  ":services:reconciliation",
+                  ":services:notification",
+                  ":services:consumption",
+                  ":services:organization",
+                  ":services:agreement",
+                  ":services:integration",
                   ":services:identity",
-                  ":services:integration"
+                  ":services:analytics",
+                  ":services:catalog"
                 ]
               }
             ],
@@ -17206,17 +17206,17 @@
               {
                 "target": "nxProjectReport",
                 "projects": [
-                  ":services:workforce",
-                  ":services:catalog",
-                  ":services:agreement",
-                  ":services:consumption",
                   ":services:notification",
-                  ":services:identity",
-                  ":services:campaign",
+                  ":services:consumption",
+                  ":services:integration",
                   ":services:organization",
+                  ":services:campaign",
                   ":services:reconciliation",
+                  ":services:agreement",
+                  ":services:catalog",
+                  ":services:identity",
                   ":services:analytics",
-                  ":services:integration"
+                  ":services:workforce"
                 ]
               }
             ],
@@ -17337,12 +17337,12 @@
         "tags": []
       }
     },
-    "backend": {
-      "name": "backend",
+    "farmalink-backend": {
+      "name": "farmalink-backend",
       "type": "lib",
       "data": {
         "root": "backend",
-        "name": "backend",
+        "name": "farmalink-backend",
         "metadata": {
           "targetGroups": {
             "build": [
@@ -17480,7 +17480,7 @@
             "cache": true,
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Displays all buildscript dependencies declared in root project 'backend'.",
+              "description": "Displays all buildscript dependencies declared in root project 'farmalink-backend'.",
               "technologies": [
                 "gradle"
               ],
@@ -17682,7 +17682,7 @@
             "cache": true,
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Displays the components produced by root project 'backend'. [deprecated]",
+              "description": "Displays the components produced by root project 'farmalink-backend'. [deprecated]",
               "technologies": [
                 "gradle"
               ],
@@ -17700,7 +17700,7 @@
             "cache": true,
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Displays all dependencies declared in root project 'backend'.",
+              "description": "Displays all dependencies declared in root project 'farmalink-backend'.",
               "technologies": [
                 "gradle"
               ],
@@ -17718,7 +17718,7 @@
             "cache": true,
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Displays the insight into a specific dependency in root project 'backend'.",
+              "description": "Displays the insight into a specific dependency in root project 'farmalink-backend'.",
               "technologies": [
                 "gradle"
               ],
@@ -17736,7 +17736,7 @@
             "cache": true,
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Displays the dependent components of components in root project 'backend'. [deprecated]",
+              "description": "Displays the dependent components of components in root project 'farmalink-backend'. [deprecated]",
               "technologies": [
                 "gradle"
               ],
@@ -17789,7 +17789,7 @@
           "jar": {
             "cache": true,
             "outputs": [
-              "{projectRoot}\\build\\libs\\backend.jar"
+              "{projectRoot}\\build\\libs\\farmalink-backend.jar"
             ],
             "dependsOn": [
               {
@@ -17878,7 +17878,7 @@
             "cache": true,
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Displays the configuration model of root project 'backend'. [deprecated]",
+              "description": "Displays the configuration model of root project 'farmalink-backend'. [deprecated]",
               "technologies": [
                 "gradle"
               ],
@@ -17901,18 +17901,18 @@
               {
                 "target": "nxProjectGraph",
                 "projects": [
-                  ":services:consumption",
+                  ":services:campaign",
+                  ":services:reconciliation",
                   ":services:notification",
-                  ":services",
-                  ":services:catalog",
-                  ":services:analytics",
+                  ":services:workforce",
+                  ":services:consumption",
                   ":services:organization",
                   ":services:agreement",
-                  ":services:reconciliation",
-                  ":services:campaign",
-                  ":services:workforce",
+                  ":services:integration",
                   ":services:identity",
-                  ":services:integration"
+                  ":services:analytics",
+                  ":services:catalog",
+                  ":services"
                 ]
               }
             ],
@@ -17924,7 +17924,7 @@
             ],
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Create Nx project graph for backend",
+              "description": "Create Nx project graph for farmalink-backend",
               "technologies": [
                 "gradle"
               ],
@@ -17944,24 +17944,24 @@
           "nxProjectReport": {
             "cache": true,
             "outputs": [
-              "{projectRoot}\\build\\nx\\backend.json"
+              "{projectRoot}\\build\\nx\\farmalink-backend.json"
             ],
             "dependsOn": [
               {
                 "target": "nxProjectReport",
                 "projects": [
-                  ":services",
-                  ":services:agreement",
-                  ":services:consumption",
-                  ":services:identity",
-                  ":services:campaign",
-                  ":services:organization",
                   ":services:integration",
-                  ":services:workforce",
-                  ":services:catalog",
-                  ":services:notification",
+                  ":services:organization",
+                  ":services:campaign",
                   ":services:reconciliation",
-                  ":services:analytics"
+                  ":services:agreement",
+                  ":services:catalog",
+                  ":services:identity",
+                  ":services:analytics",
+                  ":services:notification",
+                  ":services:consumption",
+                  ":services",
+                  ":services:workforce"
                 ]
               }
             ],
@@ -17973,7 +17973,7 @@
             ],
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Create Nx project report for backend",
+              "description": "Create Nx project report for farmalink-backend",
               "technologies": [
                 "gradle"
               ],
@@ -17991,7 +17991,7 @@
             "cache": true,
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Displays the outgoing variants of root project 'backend'.",
+              "description": "Displays the outgoing variants of root project 'farmalink-backend'.",
               "technologies": [
                 "gradle"
               ],
@@ -18081,7 +18081,7 @@
             "cache": true,
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Displays the sub-projects of root project 'backend'.",
+              "description": "Displays the sub-projects of root project 'farmalink-backend'.",
               "technologies": [
                 "gradle"
               ],
@@ -18099,7 +18099,7 @@
             "cache": true,
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Displays the properties of root project 'backend'.",
+              "description": "Displays the properties of root project 'farmalink-backend'.",
               "technologies": [
                 "gradle"
               ],
@@ -18117,7 +18117,7 @@
             "cache": true,
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Displays the configurations that can be resolved in root project 'backend'.",
+              "description": "Displays the configurations that can be resolved in root project 'farmalink-backend'.",
               "technologies": [
                 "gradle"
               ],
@@ -18135,7 +18135,7 @@
             "cache": true,
             "executor": "@nx/gradle:gradle",
             "metadata": {
-              "description": "Displays the tasks runnable from root project 'backend' (some of the displayed tasks may belong to subprojects).",
+              "description": "Displays the tasks runnable from root project 'farmalink-backend' (some of the displayed tasks may belong to subprojects).",
               "technologies": [
                 "gradle"
               ],
@@ -20207,7 +20207,17 @@
     ":services": [
       {
         "source": ":services",
-        "target": ":services:consumption",
+        "target": ":services:campaign",
+        "type": "implicit"
+      },
+      {
+        "source": ":services",
+        "target": ":services:workforce",
+        "type": "implicit"
+      },
+      {
+        "source": ":services",
+        "target": ":services:reconciliation",
         "type": "implicit"
       },
       {
@@ -20217,12 +20227,7 @@
       },
       {
         "source": ":services",
-        "target": ":services:catalog",
-        "type": "implicit"
-      },
-      {
-        "source": ":services",
-        "target": ":services:analytics",
+        "target": ":services:consumption",
         "type": "implicit"
       },
       {
@@ -20237,17 +20242,7 @@
       },
       {
         "source": ":services",
-        "target": ":services:reconciliation",
-        "type": "implicit"
-      },
-      {
-        "source": ":services",
-        "target": ":services:campaign",
-        "type": "implicit"
-      },
-      {
-        "source": ":services",
-        "target": ":services:workforce",
+        "target": ":services:integration",
         "type": "implicit"
       },
       {
@@ -20257,69 +20252,74 @@
       },
       {
         "source": ":services",
-        "target": ":services:integration",
+        "target": ":services:analytics",
+        "type": "implicit"
+      },
+      {
+        "source": ":services",
+        "target": ":services:catalog",
         "type": "implicit"
       }
     ],
-    "backend": [
+    "farmalink-backend": [
       {
-        "source": "backend",
-        "target": ":services:consumption",
-        "type": "static"
-      },
-      {
-        "source": "backend",
-        "target": ":services:notification",
-        "type": "static"
-      },
-      {
-        "source": "backend",
-        "target": ":services",
-        "type": "static"
-      },
-      {
-        "source": "backend",
-        "target": ":services:catalog",
-        "type": "static"
-      },
-      {
-        "source": "backend",
-        "target": ":services:analytics",
-        "type": "static"
-      },
-      {
-        "source": "backend",
-        "target": ":services:organization",
-        "type": "static"
-      },
-      {
-        "source": "backend",
-        "target": ":services:agreement",
-        "type": "static"
-      },
-      {
-        "source": "backend",
-        "target": ":services:reconciliation",
-        "type": "static"
-      },
-      {
-        "source": "backend",
+        "source": "farmalink-backend",
         "target": ":services:campaign",
         "type": "static"
       },
       {
-        "source": "backend",
+        "source": "farmalink-backend",
+        "target": ":services:reconciliation",
+        "type": "static"
+      },
+      {
+        "source": "farmalink-backend",
+        "target": ":services:notification",
+        "type": "static"
+      },
+      {
+        "source": "farmalink-backend",
         "target": ":services:workforce",
         "type": "static"
       },
       {
-        "source": "backend",
+        "source": "farmalink-backend",
+        "target": ":services:consumption",
+        "type": "static"
+      },
+      {
+        "source": "farmalink-backend",
+        "target": ":services:organization",
+        "type": "static"
+      },
+      {
+        "source": "farmalink-backend",
+        "target": ":services:agreement",
+        "type": "static"
+      },
+      {
+        "source": "farmalink-backend",
+        "target": ":services:integration",
+        "type": "static"
+      },
+      {
+        "source": "farmalink-backend",
         "target": ":services:identity",
         "type": "static"
       },
       {
-        "source": "backend",
-        "target": ":services:integration",
+        "source": "farmalink-backend",
+        "target": ":services:analytics",
+        "type": "static"
+      },
+      {
+        "source": "farmalink-backend",
+        "target": ":services:catalog",
+        "type": "static"
+      },
+      {
+        "source": "farmalink-backend",
+        "target": ":services",
         "type": "static"
       }
     ],
@@ -21376,5 +21376,5 @@
   },
   "version": "6.0",
   "errors": [],
-  "computedAt": 1796849257376
+  "computedAt": 1796850282979
 }
