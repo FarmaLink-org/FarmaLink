@@ -4695,10 +4695,10 @@
             "cache": true,
             "dependsOn": [
               {
-                "target": "jar"
+                "target": "bootJar"
               },
               {
-                "target": "bootJar"
+                "target": "jar"
               }
             ],
             "inputs": [
@@ -9318,10 +9318,10 @@
             "cache": true,
             "dependsOn": [
               {
-                "target": "bootJar"
+                "target": "jar"
               },
               {
-                "target": "jar"
+                "target": "bootJar"
               }
             ],
             "inputs": [
@@ -10859,10 +10859,10 @@
             "cache": true,
             "dependsOn": [
               {
-                "target": "bootJar"
+                "target": "jar"
               },
               {
-                "target": "jar"
+                "target": "bootJar"
               }
             ],
             "inputs": [
@@ -17158,17 +17158,17 @@
               {
                 "target": "nxProjectGraph",
                 "projects": [
-                  ":services:campaign",
+                  ":services:consumption",
+                  ":services:notification",
+                  ":services:catalog",
                   ":services:analytics",
                   ":services:organization",
-                  ":services:catalog",
+                  ":services:agreement",
+                  ":services:reconciliation",
+                  ":services:campaign",
                   ":services:workforce",
                   ":services:identity",
-                  ":services:consumption",
-                  ":services:integration",
-                  ":services:reconciliation",
-                  ":services:notification",
-                  ":services:agreement"
+                  ":services:integration"
                 ]
               }
             ],
@@ -17206,17 +17206,17 @@
               {
                 "target": "nxProjectReport",
                 "projects": [
-                  ":services:analytics",
-                  ":services:identity",
+                  ":services:workforce",
+                  ":services:catalog",
+                  ":services:agreement",
                   ":services:consumption",
                   ":services:notification",
-                  ":services:integration",
-                  ":services:workforce",
-                  ":services:agreement",
-                  ":services:organization",
+                  ":services:identity",
                   ":services:campaign",
+                  ":services:organization",
                   ":services:reconciliation",
-                  ":services:catalog"
+                  ":services:analytics",
+                  ":services:integration"
                 ]
               }
             ],
@@ -17901,18 +17901,18 @@
               {
                 "target": "nxProjectGraph",
                 "projects": [
-                  ":services:campaign",
+                  ":services:consumption",
+                  ":services:notification",
                   ":services",
+                  ":services:catalog",
                   ":services:analytics",
                   ":services:organization",
-                  ":services:catalog",
+                  ":services:agreement",
+                  ":services:reconciliation",
+                  ":services:campaign",
                   ":services:workforce",
                   ":services:identity",
-                  ":services:consumption",
-                  ":services:integration",
-                  ":services:reconciliation",
-                  ":services:notification",
-                  ":services:agreement"
+                  ":services:integration"
                 ]
               }
             ],
@@ -17950,18 +17950,18 @@
               {
                 "target": "nxProjectReport",
                 "projects": [
-                  ":services:analytics",
                   ":services",
+                  ":services:agreement",
                   ":services:consumption",
-                  ":services:integration",
-                  ":services:campaign",
-                  ":services:reconciliation",
-                  ":services:catalog",
                   ":services:identity",
-                  ":services:notification",
-                  ":services:workforce",
+                  ":services:campaign",
                   ":services:organization",
-                  ":services:agreement"
+                  ":services:integration",
+                  ":services:workforce",
+                  ":services:catalog",
+                  ":services:notification",
+                  ":services:reconciliation",
+                  ":services:analytics"
                 ]
               }
             ],
@@ -20207,7 +20207,17 @@
     ":services": [
       {
         "source": ":services",
-        "target": ":services:campaign",
+        "target": ":services:consumption",
+        "type": "implicit"
+      },
+      {
+        "source": ":services",
+        "target": ":services:notification",
+        "type": "implicit"
+      },
+      {
+        "source": ":services",
+        "target": ":services:catalog",
         "type": "implicit"
       },
       {
@@ -20222,7 +20232,17 @@
       },
       {
         "source": ":services",
-        "target": ":services:catalog",
+        "target": ":services:agreement",
+        "type": "implicit"
+      },
+      {
+        "source": ":services",
+        "target": ":services:reconciliation",
+        "type": "implicit"
+      },
+      {
+        "source": ":services",
+        "target": ":services:campaign",
         "type": "implicit"
       },
       {
@@ -20237,34 +20257,19 @@
       },
       {
         "source": ":services",
-        "target": ":services:consumption",
-        "type": "implicit"
-      },
-      {
-        "source": ":services",
         "target": ":services:integration",
-        "type": "implicit"
-      },
-      {
-        "source": ":services",
-        "target": ":services:reconciliation",
-        "type": "implicit"
-      },
-      {
-        "source": ":services",
-        "target": ":services:notification",
-        "type": "implicit"
-      },
-      {
-        "source": ":services",
-        "target": ":services:agreement",
         "type": "implicit"
       }
     ],
     "backend": [
       {
         "source": "backend",
-        "target": ":services:campaign",
+        "target": ":services:consumption",
+        "type": "static"
+      },
+      {
+        "source": "backend",
+        "target": ":services:notification",
         "type": "static"
       },
       {
@@ -20274,6 +20279,11 @@
       },
       {
         "source": "backend",
+        "target": ":services:catalog",
+        "type": "static"
+      },
+      {
+        "source": "backend",
         "target": ":services:analytics",
         "type": "static"
       },
@@ -20284,7 +20294,17 @@
       },
       {
         "source": "backend",
-        "target": ":services:catalog",
+        "target": ":services:agreement",
+        "type": "static"
+      },
+      {
+        "source": "backend",
+        "target": ":services:reconciliation",
+        "type": "static"
+      },
+      {
+        "source": "backend",
+        "target": ":services:campaign",
         "type": "static"
       },
       {
@@ -20299,27 +20319,7 @@
       },
       {
         "source": "backend",
-        "target": ":services:consumption",
-        "type": "static"
-      },
-      {
-        "source": "backend",
         "target": ":services:integration",
-        "type": "static"
-      },
-      {
-        "source": "backend",
-        "target": ":services:reconciliation",
-        "type": "static"
-      },
-      {
-        "source": "backend",
-        "target": ":services:notification",
-        "type": "static"
-      },
-      {
-        "source": "backend",
-        "target": ":services:agreement",
         "type": "static"
       }
     ],
@@ -21376,5 +21376,5 @@
   },
   "version": "6.0",
   "errors": [],
-  "computedAt": 1796848860282
+  "computedAt": 1796849257376
 }
