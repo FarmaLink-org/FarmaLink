@@ -1,4 +1,4 @@
-rootProject.name = 'backend'
+rootProject.name = 'farmalink-backend'
 
 include(
     'services:agreement',
