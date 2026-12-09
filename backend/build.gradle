@@ -1,4 +1,5 @@
 plugins {
+    id "dev.nx.gradle.project-graph" version "0.1.27"
     id 'java'
     id 'org.springframework.boot' version '3.3.5' apply false
     id 'io.spring.dependency-management' version '1.1.6' apply false
@@ -24,5 +25,10 @@ configure(subprojects.findAll { it.subprojects.isEmpty() }) {
 
     tasks.named('test') {
         useJUnitPlatform()
+    }
+}
+allprojects {
+    apply {
+        plugin("dev.nx.gradle.project-graph")
     }
 }
