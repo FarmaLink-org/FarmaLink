@@ -23,7 +23,7 @@ services:
       - n8n-network
 
   n8n:
-    image: n8nio/n8n:latest
+    image: n8nio/n8n:2.49.8
     container_name: farmalink-n8n
     restart: unless-stopped
 
@@ -45,7 +45,11 @@ services:
       N8N_PROTOCOL: http
       N8N_EDITOR_BASE_URL: http://localhost:5678/
       WEBHOOK_URL: http://localhost:5678/
-
+      IDENTITY_SERVICE_URL: ${IDENTITY_SERVICE_URL}
+      ORGANIZATION_SERVICE_URL: ${ORGANIZATION_SERVICE_URL} 
+      FARMALINK_SERVICE_IDENTIFIER: ${FARMALINK_SERVICE_IDENTIFIER}
+      FARMALINK_SERVICE_PASSWORD: ${FARMALINK_SERVICE_PASSWORD}
+      
       GENERIC_TIMEZONE: America/Guayaquil
       TZ: America/Guayaquil
 
