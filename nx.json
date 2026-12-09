@@ -47,16 +47,5 @@
     }
   },
   "analytics": true,
-  "plugins": [
-    {
-      "plugin": "@nx/gradle",
-      "exclude": [
-        "frontend/mobile/android/**"
-      ],
-      "options": {
-        "testTargetName": "test",
-        "buildTargetName": "build"
-      }
-    }
-  ]
+  "plugins": []
 }

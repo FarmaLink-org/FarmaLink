@@ -2,16 +2,7 @@
   "version": "6.0",
   "nxVersion": "24.1.1",
   "pathMappings": {},
-  "nxJsonPlugins": [
-    {
-      "name": "@nx/gradle",
-      "version": "^24.1.1",
-      "options": {
-        "testTargetName": "test",
-        "buildTargetName": "build"
-      }
-    }
-  ],
+  "nxJsonPlugins": [],
   "fileMap": {
     "nonProjectFiles": [
       {
@@ -61,6 +52,410 @@
       {
         "file": "automation/workflows/FarmaLink - Employee Transfer.json",
         "hash": "4158920324708816236"
+      },
+      {
+        "file": "backend/build.gradle",
+        "hash": "13078330437848821074"
+      },
+      {
+        "file": "backend/database/agreement/01_schema.sql",
+        "hash": "11513888414406461231"
+      },
+      {
+        "file": "backend/database/agreement/02_seed.sql",
+        "hash": "9103920003861309696"
+      },
+      {
+        "file": "backend/database/campaign/01_schema.sql",
+        "hash": "17102234719296056478"
+      },
+      {
+        "file": "backend/database/campaign/02_seed.sql",
+        "hash": "12327423991415749767"
+      },
+      {
+        "file": "backend/database/catalog/01_schema.sql",
+        "hash": "16806453247683521139"
+      },
+      {
+        "file": "backend/database/catalog/02_seed.sql",
+        "hash": "5741510537331045397"
+      },
+      {
+        "file": "backend/database/consumption/01_schema.sql",
+        "hash": "9516213999162086181"
+      },
+      {
+        "file": "backend/database/consumption/02_seed.sql",
+        "hash": "7961628362289050644"
+      },
+      {
+        "file": "backend/database/docker-init.sh",
+        "hash": "6205624499496209923"
+      },
+      {
+        "file": "backend/database/identity/01_schema.sql",
+        "hash": "17583705495958584404"
+      },
+      {
+        "file": "backend/database/identity/02_seed.sql",
+        "hash": "6302920140721837415"
+      },
+      {
+        "file": "backend/database/init-databases.sql",
+        "hash": "8462335853149187421"
+      },
+      {
+        "file": "backend/database/organization/01_schema.sql",
+        "hash": "15227178608479345577"
+      },
+      {
+        "file": "backend/database/organization/02_seed.sql",
+        "hash": "1552370593213302369"
+      },
+      {
+        "file": "backend/database/reconciliation/01_schema.sql",
+        "hash": "2504924610562972024"
+      },
+      {
+        "file": "backend/database/reconciliation/02_seed.sql",
+        "hash": "1048678839955946448"
+      },
+      {
+        "file": "backend/database/workforce/01_schema.sql",
+        "hash": "12721507948696506404"
+      },
+      {
+        "file": "backend/database/workforce/02_seed.sql",
+        "hash": "8791514849872393905"
+      },
+      {
+        "file": "backend/gradle/wrapper/gradle-wrapper.jar",
+        "hash": "16453333121708345790"
+      },
+      {
+        "file": "backend/gradle/wrapper/gradle-wrapper.properties",
+        "hash": "13900582803182219783"
+      },
+      {
+        "file": "backend/gradlew",
+        "hash": "12630902346896222989"
+      },
+      {
+        "file": "backend/gradlew.bat",
+        "hash": "15592265046225052584"
+      },
+      {
+        "file": "backend/services/agreement/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "backend/services/agreement/build.gradle",
+        "hash": "983713905170999393"
+      },
+      {
+        "file": "backend/services/analytics/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "backend/services/analytics/build.gradle",
+        "hash": "983713905170999393"
+      },
+      {
+        "file": "backend/services/campaign/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "backend/services/campaign/build.gradle",
+        "hash": "983713905170999393"
+      },
+      {
+        "file": "backend/services/catalog/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "backend/services/catalog/build.gradle",
+        "hash": "983713905170999393"
+      },
+      {
+        "file": "backend/services/consumption/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "backend/services/consumption/build.gradle",
+        "hash": "983713905170999393"
+      },
+      {
+        "file": "backend/services/identity/.gitignore",
+        "hash": "17250021683834371285"
+      },
+      {
+        "file": "backend/services/identity/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "backend/services/identity/build.gradle",
+        "hash": "983713905170999393"
+      },
+      {
+        "file": "backend/services/identity/dockerfile",
+        "hash": "10258868048782595388"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/IdentityServiceApplication.java",
+        "hash": "4294944650680690625"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/application/service/AuthProvidersService.java",
+        "hash": "8639229530133727587"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/application/service/IdentityAuthService.java",
+        "hash": "16016809607718935604"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/application/service/IdentityHealthService.java",
+        "hash": "8939113512133806158"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/model/AuthenticatedUser.java",
+        "hash": "4813202656978928599"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/model/HealthStatus.java",
+        "hash": "10510282189411329645"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/port/in/AuthenticateUserUseCase.java",
+        "hash": "14967713813667445879"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/port/in/CheckIdentityHealthUseCase.java",
+        "hash": "10419275652149241600"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/port/in/GetAuthProvidersUseCase.java",
+        "hash": "2958127534094449256"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/port/out/ActiveDirectoryPort.java",
+        "hash": "3084093229884632723"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/port/out/ServiceInfoPort.java",
+        "hash": "14010407053059030168"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/in/web/AuthController.java",
+        "hash": "17117985976153273693"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/in/web/AuthProviderController.java",
+        "hash": "11519128992085866592"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/in/web/HealthResponseDto.java",
+        "hash": "6517052560333439888"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/in/web/IdentityHealthController.java",
+        "hash": "7209788690642973823"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/in/web/RegistrationController.java",
+        "hash": "11529755065863958505"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/config/ServiceInfoConfigAdapter.java",
+        "hash": "12506424612535614758"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/directory/ActiveDirectoryConfigAdapter.java",
+        "hash": "16880924485436789768"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/persistence/RoleEntity.java",
+        "hash": "712751086760276058"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/persistence/RoleRepository.java",
+        "hash": "16644340975996986176"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/persistence/UserEntity.java",
+        "hash": "3953028121382733636"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/persistence/UserRepository.java",
+        "hash": "15351558090288022127"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/config/CorsConfig.java",
+        "hash": "16658221759751365960"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/config/HexagonalWiringConfig.java",
+        "hash": "8803008759259863864"
+      },
+      {
+        "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/config/SecurityConfig.java",
+        "hash": "13481516599181514811"
+      },
+      {
+        "file": "backend/services/identity/src/main/resources/application.yml",
+        "hash": "15429342856776485093"
+      },
+      {
+        "file": "backend/services/identity/src/test/java/com/farmalink/identity/IdentityServiceApplicationTests.java",
+        "hash": "5818883022188196528"
+      },
+      {
+        "file": "backend/services/identity/src/test/java/com/farmalink/identity/application/service/AuthProvidersServiceTest.java",
+        "hash": "5430044300439855733"
+      },
+      {
+        "file": "backend/services/identity/src/test/java/com/farmalink/identity/application/service/IdentityAuthServiceTest.java",
+        "hash": "11019561180883000834"
+      },
+      {
+        "file": "backend/services/identity/src/test/java/com/farmalink/identity/infrastructure/adapter/in/web/IdentityFunctionalTest.java",
+        "hash": "11602426200136243955"
+      },
+      {
+        "file": "backend/services/identity/src/test/resources/application-test.yml",
+        "hash": "7729009148676667667"
+      },
+      {
+        "file": "backend/services/integration/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "backend/services/integration/build.gradle",
+        "hash": "983713905170999393"
+      },
+      {
+        "file": "backend/services/notification/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "backend/services/notification/build.gradle",
+        "hash": "983713905170999393"
+      },
+      {
+        "file": "backend/services/organization/.gitignore",
+        "hash": "17250021683834371285"
+      },
+      {
+        "file": "backend/services/organization/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "backend/services/organization/build.gradle",
+        "hash": "983713905170999393"
+      },
+      {
+        "file": "backend/services/organization/dockerfile",
+        "hash": "791929878544590880"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/OrganizationServiceApplication.java",
+        "hash": "2111934732496489828"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/application/service/OrganizationHealthService.java",
+        "hash": "15362563699825315239"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/domain/model/HealthStatus.java",
+        "hash": "1678875425533276892"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/domain/port/in/CheckOrganizationHealthUseCase.java",
+        "hash": "9576376562675810702"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/domain/port/out/ServiceInfoPort.java",
+        "hash": "14458072627699307637"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/in/web/HealthResponseDto.java",
+        "hash": "14883361174434042178"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/in/web/OrganizationDirectoryController.java",
+        "hash": "16091212750923045650"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/in/web/OrganizationHealthController.java",
+        "hash": "16288123901409764868"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/in/web/OrganizationSessionController.java",
+        "hash": "2450064636572384478"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/out/config/ServiceInfoConfigAdapter.java",
+        "hash": "1107535876811583229"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/out/persistence/CompanyEntity.java",
+        "hash": "7248710613273352145"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/out/persistence/CompanyRepository.java",
+        "hash": "3056141957814843563"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/out/persistence/PharmacyEntity.java",
+        "hash": "2130303782703148982"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/out/persistence/PharmacyRepository.java",
+        "hash": "9176106463169649263"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/config/CorsConfig.java",
+        "hash": "2729747589652150049"
+      },
+      {
+        "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/config/HexagonalWiringConfig.java",
+        "hash": "13067661611256706976"
+      },
+      {
+        "file": "backend/services/organization/src/main/resources/application.yml",
+        "hash": "15196155585342855809"
+      },
+      {
+        "file": "backend/services/organization/src/test/java/com/farmalink/organization/OrganizationServiceApplicationTests.java",
+        "hash": "13488531500405663091"
+      },
+      {
+        "file": "backend/services/organization/src/test/java/com/farmalink/organization/application/service/OrganizationHealthServiceTest.java",
+        "hash": "7723018140815707378"
+      },
+      {
+        "file": "backend/services/organization/src/test/java/com/farmalink/organization/infrastructure/adapter/in/web/OrganizationFunctionalTest.java",
+        "hash": "8869778951993263474"
+      },
+      {
+        "file": "backend/services/reconciliation/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "backend/services/reconciliation/build.gradle",
+        "hash": "983713905170999393"
+      },
+      {
+        "file": "backend/services/workforce/.gitkeep",
+        "hash": "3244421341483603138"
+      },
+      {
+        "file": "backend/services/workforce/build.gradle",
+        "hash": "983713905170999393"
+      },
+      {
+        "file": "backend/settings.gradle",
+        "hash": "14880255170867340362"
       },
       {
         "file": "docker-compose.yml",
@@ -680,7 +1075,7 @@
       },
       {
         "file": "nx.json",
-        "hash": "12041162536690983153"
+        "hash": "11066105759362221483"
       },
       {
         "file": "package-lock.json",
@@ -739,452 +1134,9 @@
         "hash": "15846792327134492633"
       }
     ],
-    "projectFileMap": {
-      ":services:analytics": [
-        {
-          "file": "backend/services/analytics/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/analytics/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      ":services:reconciliation": [
-        {
-          "file": "backend/services/reconciliation/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/reconciliation/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      ":services:workforce": [
-        {
-          "file": "backend/services/workforce/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/workforce/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      ":services:catalog": [
-        {
-          "file": "backend/services/catalog/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/catalog/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      ":services:identity": [
-        {
-          "file": "backend/services/identity/.gitignore",
-          "hash": "17250021683834371285"
-        },
-        {
-          "file": "backend/services/identity/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/identity/build.gradle",
-          "hash": "983713905170999393"
-        },
-        {
-          "file": "backend/services/identity/dockerfile",
-          "hash": "10258868048782595388"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/IdentityServiceApplication.java",
-          "hash": "4294944650680690625"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/application/service/AuthProvidersService.java",
-          "hash": "8639229530133727587"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/application/service/IdentityAuthService.java",
-          "hash": "16016809607718935604"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/application/service/IdentityHealthService.java",
-          "hash": "8939113512133806158"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/model/AuthenticatedUser.java",
-          "hash": "4813202656978928599"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/model/HealthStatus.java",
-          "hash": "10510282189411329645"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/port/in/AuthenticateUserUseCase.java",
-          "hash": "14967713813667445879"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/port/in/CheckIdentityHealthUseCase.java",
-          "hash": "10419275652149241600"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/port/in/GetAuthProvidersUseCase.java",
-          "hash": "2958127534094449256"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/port/out/ActiveDirectoryPort.java",
-          "hash": "3084093229884632723"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/domain/port/out/ServiceInfoPort.java",
-          "hash": "14010407053059030168"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/in/web/AuthController.java",
-          "hash": "17117985976153273693"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/in/web/AuthProviderController.java",
-          "hash": "11519128992085866592"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/in/web/HealthResponseDto.java",
-          "hash": "6517052560333439888"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/in/web/IdentityHealthController.java",
-          "hash": "7209788690642973823"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/in/web/RegistrationController.java",
-          "hash": "11529755065863958505"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/config/ServiceInfoConfigAdapter.java",
-          "hash": "12506424612535614758"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/directory/ActiveDirectoryConfigAdapter.java",
-          "hash": "16880924485436789768"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/persistence/RoleEntity.java",
-          "hash": "712751086760276058"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/persistence/RoleRepository.java",
-          "hash": "16644340975996986176"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/persistence/UserEntity.java",
-          "hash": "3953028121382733636"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/adapter/out/persistence/UserRepository.java",
-          "hash": "15351558090288022127"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/config/CorsConfig.java",
-          "hash": "16658221759751365960"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/config/HexagonalWiringConfig.java",
-          "hash": "8803008759259863864"
-        },
-        {
-          "file": "backend/services/identity/src/main/java/com/farmalink/identity/infrastructure/config/SecurityConfig.java",
-          "hash": "13481516599181514811"
-        },
-        {
-          "file": "backend/services/identity/src/main/resources/application.yml",
-          "hash": "15429342856776485093"
-        },
-        {
-          "file": "backend/services/identity/src/test/java/com/farmalink/identity/IdentityServiceApplicationTests.java",
-          "hash": "5818883022188196528"
-        },
-        {
-          "file": "backend/services/identity/src/test/java/com/farmalink/identity/application/service/AuthProvidersServiceTest.java",
-          "hash": "5430044300439855733"
-        },
-        {
-          "file": "backend/services/identity/src/test/java/com/farmalink/identity/application/service/IdentityAuthServiceTest.java",
-          "hash": "11019561180883000834"
-        },
-        {
-          "file": "backend/services/identity/src/test/java/com/farmalink/identity/infrastructure/adapter/in/web/IdentityFunctionalTest.java",
-          "hash": "11602426200136243955"
-        },
-        {
-          "file": "backend/services/identity/src/test/resources/application-test.yml",
-          "hash": "7729009148676667667"
-        }
-      ],
-      ":services:organization": [
-        {
-          "file": "backend/services/organization/.gitignore",
-          "hash": "17250021683834371285"
-        },
-        {
-          "file": "backend/services/organization/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/organization/build.gradle",
-          "hash": "983713905170999393"
-        },
-        {
-          "file": "backend/services/organization/dockerfile",
-          "hash": "791929878544590880"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/OrganizationServiceApplication.java",
-          "hash": "2111934732496489828"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/application/service/OrganizationHealthService.java",
-          "hash": "15362563699825315239"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/domain/model/HealthStatus.java",
-          "hash": "1678875425533276892"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/domain/port/in/CheckOrganizationHealthUseCase.java",
-          "hash": "9576376562675810702"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/domain/port/out/ServiceInfoPort.java",
-          "hash": "14458072627699307637"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/in/web/HealthResponseDto.java",
-          "hash": "14883361174434042178"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/in/web/OrganizationDirectoryController.java",
-          "hash": "16091212750923045650"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/in/web/OrganizationHealthController.java",
-          "hash": "16288123901409764868"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/in/web/OrganizationSessionController.java",
-          "hash": "2450064636572384478"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/out/config/ServiceInfoConfigAdapter.java",
-          "hash": "1107535876811583229"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/out/persistence/CompanyEntity.java",
-          "hash": "7248710613273352145"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/out/persistence/CompanyRepository.java",
-          "hash": "3056141957814843563"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/out/persistence/PharmacyEntity.java",
-          "hash": "2130303782703148982"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/adapter/out/persistence/PharmacyRepository.java",
-          "hash": "9176106463169649263"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/config/CorsConfig.java",
-          "hash": "2729747589652150049"
-        },
-        {
-          "file": "backend/services/organization/src/main/java/com/farmalink/organization/infrastructure/config/HexagonalWiringConfig.java",
-          "hash": "13067661611256706976"
-        },
-        {
-          "file": "backend/services/organization/src/main/resources/application.yml",
-          "hash": "15196155585342855809"
-        },
-        {
-          "file": "backend/services/organization/src/test/java/com/farmalink/organization/OrganizationServiceApplicationTests.java",
-          "hash": "13488531500405663091"
-        },
-        {
-          "file": "backend/services/organization/src/test/java/com/farmalink/organization/application/service/OrganizationHealthServiceTest.java",
-          "hash": "7723018140815707378"
-        },
-        {
-          "file": "backend/services/organization/src/test/java/com/farmalink/organization/infrastructure/adapter/in/web/OrganizationFunctionalTest.java",
-          "hash": "8869778951993263474"
-        }
-      ],
-      ":services:consumption": [
-        {
-          "file": "backend/services/consumption/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/consumption/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      ":services:integration": [
-        {
-          "file": "backend/services/integration/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/integration/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      ":services:agreement": [
-        {
-          "file": "backend/services/agreement/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/agreement/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      "farmalink-backend": [
-        {
-          "file": "backend/build.gradle",
-          "hash": "13078330437848821074",
-          "deps": [
-            ":services:campaign",
-            ":services:reconciliation",
-            ":services:notification",
-            ":services:workforce",
-            ":services:consumption",
-            ":services:organization",
-            ":services:agreement",
-            ":services:integration",
-            ":services:identity",
-            ":services:analytics",
-            ":services:catalog",
-            ":services"
-          ]
-        },
-        {
-          "file": "backend/database/agreement/01_schema.sql",
-          "hash": "11513888414406461231"
-        },
-        {
-          "file": "backend/database/agreement/02_seed.sql",
-          "hash": "9103920003861309696"
-        },
-        {
-          "file": "backend/database/campaign/01_schema.sql",
-          "hash": "17102234719296056478"
-        },
-        {
-          "file": "backend/database/campaign/02_seed.sql",
-          "hash": "12327423991415749767"
-        },
-        {
-          "file": "backend/database/catalog/01_schema.sql",
-          "hash": "16806453247683521139"
-        },
-        {
-          "file": "backend/database/catalog/02_seed.sql",
-          "hash": "5741510537331045397"
-        },
-        {
-          "file": "backend/database/consumption/01_schema.sql",
-          "hash": "9516213999162086181"
-        },
-        {
-          "file": "backend/database/consumption/02_seed.sql",
-          "hash": "7961628362289050644"
-        },
-        {
-          "file": "backend/database/docker-init.sh",
-          "hash": "6205624499496209923"
-        },
-        {
-          "file": "backend/database/identity/01_schema.sql",
-          "hash": "17583705495958584404"
-        },
-        {
-          "file": "backend/database/identity/02_seed.sql",
-          "hash": "6302920140721837415"
-        },
-        {
-          "file": "backend/database/init-databases.sql",
-          "hash": "8462335853149187421"
-        },
-        {
-          "file": "backend/database/organization/01_schema.sql",
-          "hash": "15227178608479345577"
-        },
-        {
-          "file": "backend/database/organization/02_seed.sql",
-          "hash": "1552370593213302369"
-        },
-        {
-          "file": "backend/database/reconciliation/01_schema.sql",
-          "hash": "2504924610562972024"
-        },
-        {
-          "file": "backend/database/reconciliation/02_seed.sql",
-          "hash": "1048678839955946448"
-        },
-        {
-          "file": "backend/database/workforce/01_schema.sql",
-          "hash": "12721507948696506404"
-        },
-        {
-          "file": "backend/database/workforce/02_seed.sql",
-          "hash": "8791514849872393905"
-        },
-        {
-          "file": "backend/gradle/wrapper/gradle-wrapper.jar",
-          "hash": "16453333121708345790"
-        },
-        {
-          "file": "backend/gradle/wrapper/gradle-wrapper.properties",
-          "hash": "13900582803182219783"
-        },
-        {
-          "file": "backend/gradlew",
-          "hash": "12630902346896222989"
-        },
-        {
-          "file": "backend/gradlew.bat",
-          "hash": "15592265046225052584"
-        },
-        {
-          "file": "backend/settings.gradle",
-          "hash": "14880255170867340362"
-        }
-      ],
-      ":services:campaign": [
-        {
-          "file": "backend/services/campaign/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/campaign/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ],
-      ":services:notification": [
-        {
-          "file": "backend/services/notification/.gitkeep",
-          "hash": "3244421341483603138"
-        },
-        {
-          "file": "backend/services/notification/build.gradle",
-          "hash": "983713905170999393"
-        }
-      ]
-    }
+    "projectFileMap": {}
   },
-  "externalNodesHash": "9217403985448776245",
+  "externalNodesHash": "10407205113591228361",
   "lockFileHash": "9415229562964041451",
   "typescriptResolvable": false,
   "catalogsHash": "5136264579831701344"
