@@ -1,0 +1,15 @@
+rootProject.name = 'farmalink-backend'
+
+include(
+    'services:agreement',
+    'services:analytics',
+    'services:campaign',
+    'services:catalog',
+    'services:consumption',
+    'services:identity',
+    'services:integration',
+    'services:notification',
+    'services:organization',
+    'services:reconciliation',
+    'services:workforce'
+)

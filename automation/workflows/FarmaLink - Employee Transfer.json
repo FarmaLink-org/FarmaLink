@@ -82,7 +82,7 @@
     },
     {
       "parameters": {
-        "url": "http://host.docker.internal:8082/api/v1/organizations/companies",
+        "url": "{{ $env.ORGANIZATION_SERVICE_URL + '/api/v1/organizations/companies' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -131,11 +131,11 @@
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "http://host.docker.internal:8081/api/v1/identity/auth/login",
+        "method": "=POST",
+        "url": "{{ $env.IDENTITY_SERVICE_URL + '/api/v1/identity/auth/login' }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"identifier\": \"logivalle@farmalink.ec\",\n  \"password\": \"LogiValle2026!\",\n  \"useActiveDirectory\": false\n}",
+        "jsonBody": "{\n  \"identifier\": \"{{ $env.FARMALINK_SERVICE_IDENTIFIER }}\",\n  \"password\": \"{{ $env.FARMALINK_SERVICE_PASSWORD }}\",\n  \"useActiveDirectory\": false\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -230,7 +230,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "325f5105-0bab-4607-803c-e7abc3de8b87",
+  "versionId": "0ed6afb1-f2f7-4ec4-b84b-5176fc55bd92",
   "meta": {
     "instanceId": "c4840739c3cf2e1014e2328fe7382030cf2396c4014dfdcdf05642104ba73874"
   },
