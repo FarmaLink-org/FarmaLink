@@ -1,0 +1,5 @@
+[allowlist]
+description = "Ignore example placeholder values in n8n .env.example"
+paths = [
+  '''automation/n8n/\.env\.example$'''
+]
