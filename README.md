@@ -100,12 +100,12 @@ The project follows a monorepo structure to organize applications, backend servi
 ```text
 FarmaLink/
 │
-├── apps/
+├── frontend/
 │   ├── web/                  # Web application
 │   ├── mobile/               # Mobile application
 │   └── desktop/              # Desktop application
 │
-├── services/
+├── backend/
 │   ├── identity/
 │   ├── organization/
 │   ├── agreement/
