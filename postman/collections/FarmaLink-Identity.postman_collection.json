@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "FarmaLink - Identity Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "{{identity_base_url}}" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (LOCAL)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.environment.set('auth_token', data.token);",
+                  "  if (data.tenantId) pm.environment.set('tenant_id', data.tenantId);",
+                  "  if (data.role) pm.environment.set('user_role', data.role);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\",\n  \"useActiveDirectory\": false,\n  \"requestedRole\": \"COMPANY\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "identity", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login (Active Directory)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{admin_email}}\",\n  \"password\": \"\",\n  \"useActiveDirectory\": true,\n  \"requestedRole\": \"ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "identity", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Current Session (/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "identity", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/identity/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "identity", "auth", "logout"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

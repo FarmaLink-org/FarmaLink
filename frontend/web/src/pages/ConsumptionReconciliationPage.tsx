@@ -1,0 +1,260 @@
+import React, { useMemo, useState } from 'react';
+import { Ban, CheckCircle2, Download, Plus, Receipt, ShoppingBag, Trash2 } from 'lucide-react';
+import { useScope } from '../auth/AuthContext';
+import { mockApi } from '../mocks/mockApi';
+import { useMockQuery } from '../hooks/useMockQuery';
+import { useRun } from '../hooks/useRun';
+import { can } from '../config/permissions';
+import { dateTime, downloadText, money, periodLabel, toCsv } from '../utils/format';
+import type { ConsumptionView } from '../types/farmalink';
+import { Alert, Badge, Button, Card, EmptyState, ErrorState, Field, PageHeader, SearchBox, SkeletonCards, TableSkeleton, Tabs } from '../components/ui/Primitives';
+import { ConfirmDialog } from '../components/ui/Modal';
+import { ConsumptionBadge, ReconciliationBadge } from '../components/ui/StatusBadges';
+import { KpiCard } from '../components/ui/Kpi';
+import { useToast } from '../components/ui/Toast';
+
+// ------------------------------ Historial (ambos roles) ------------------------------
+const History: React.FC = () => {
+  const { scope } = useScope();
+  const { run } = useRun();
+  const canVoid = can(scope.role, 'consumption.void');
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('ALL');
+  const [toVoid, setToVoid] = useState<ConsumptionView | null>(null);
+  const q = useMockQuery(() => mockApi.consumptions(scope), [scope.tenantId, scope.role]);
+  const rows = useMemo(() => {
+    const s = search.trim().toLowerCase();
+    return (q.data ?? []).filter((c) => (status === 'ALL' || c.status === status) && (!s || `${c.id} ${c.employeeName} ${c.branchName} ${c.companyName}`.toLowerCase().includes(s)));
+  }, [q.data, search, status]);
+
+  return (
+    <Card flush>
+      <div className="fl-toolbar">
+        <SearchBox value={search} onChange={setSearch} placeholder="Search ticket, employee or branch" />
+        <select className="fl-select" style={{ width: 170 }} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
+          <option value="ALL">All</option><option value="VALIDATED">Validated</option><option value="VOIDED">Voided</option>
+        </select>
+      </div>
+      {q.loading ? <TableSkeleton /> : q.error ? <div style={{ padding: 20 }}><ErrorState message={q.error} onRetry={q.refetch} /></div> : rows.length === 0 ? (
+        <EmptyState icon={<Receipt size={26} />} title="No purchases yet" message="Purchases will appear here once they are recorded." />
+      ) : (
+        <div className="fl-table-wrap">
+          <table className="fl-table">
+            <thead><tr><th>Ticket</th><th>Date</th><th>Employee</th><th>{scope.role === 'PHARMACY' ? 'Company' : 'Pharmacy'}</th><th>Details</th><th className="num">Total</th><th>Status</th>{canVoid && <th />}</tr></thead>
+            <tbody>
+              {rows.slice(0, 80).map((c) => (
+                <tr key={c.id}>
+                  <td className="fl-cell-main">{c.id}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{dateTime(c.date)}</td>
+                  <td>{c.employeeName}<div className="fl-cell-sub">{c.branchName}</div></td>
+                  <td>{scope.role === 'PHARMACY' ? c.companyName : c.pharmacyName}</td>
+                  <td className="fl-cell-sub" style={{ maxWidth: 260 }}>{c.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}{c.voidReason && <div>Reason: {c.voidReason}</div>}</td>
+                  <td className="num fl-strong">{money(c.total)}</td>
+                  <td><ConsumptionBadge status={c.status} /></td>
+                  {canVoid && <td>{c.status === 'VALIDATED' && (c.locked ? <Badge tone="neutral" dot={false}>Reconciled</Badge> : <Button size="sm" variant="ghost" icon={<Ban size={14} />} onClick={() => setToVoid(c)}>Void</Button>)}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {rows.length > 80 && <div className="fl-table-foot"><span>Showing 80 of {rows.length}</span></div>}
+      {toVoid && (
+        <ConfirmDialog title={`Void ${toVoid.id}`} tone="danger" confirmLabel="Void purchase" reasonLabel="Reason for voiding" message={`The benefit limit will be restored for ${toVoid.employeeName} (${money(toVoid.total)}) and inventory stock.`}
+          onCancel={() => setToVoid(null)}
+          onConfirm={async (reason) => { const r = await run(() => mockApi.voidConsumption(scope, toVoid.id, reason), { title: 'Purchase voided' }); if (r.ok) setToVoid(null); }} />
+      )}
+    </Card>
+  );
+};
+
+// ------------------------------ Registro (farmacia) ------------------------------
+interface Line { productId: string; qty: number }
+
+const Register: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { scope } = useScope();
+  const { run, busy } = useRun();
+  const form = useMockQuery(() => mockApi.consumptionForm(scope), [scope.tenantId]);
+  const [empSearch, setEmpSearch] = useState('');
+  const [employeeId, setEmployeeId] = useState('');
+  const [branchId, setBranchId] = useState('');
+  const [lines, setLines] = useState<Line[]>([{ productId: '', qty: 1 }]);
+  const [rx, setRx] = useState(false);
+
+  if (form.loading) return <Card><TableSkeleton rows={4} /></Card>;
+  if (form.error || !form.data) return <ErrorState message={form.error ?? 'No data'} onRetry={form.refetch} />;
+  const { employees, branches, products } = form.data;
+  const emp = employees.find((e) => e.id === employeeId);
+  const matches = empSearch.trim() ? employees.filter((e) => `${e.name} ${e.id}`.toLowerCase().includes(empSearch.trim().toLowerCase())).slice(0, 6) : [];
+  const priced = lines.map((l) => ({ ...l, p: products.find((x) => x.id === l.productId) }));
+  const total = priced.reduce((s, l) => s + (l.p ? l.p.price * l.qty : 0), 0);
+  const needsRx = priced.some((l) => l.p?.requiresPrescription);
+  const remaining = emp ? emp.effectiveQuota - emp.used : 0;
+  const blocked = !emp ? null : emp.status !== 'ACTIVE' ? 'Offboarded employee: new purchases are not allowed.' : total > remaining ? `Exceeds the available benefit limit (${money(Math.max(remaining, 0))}).` : null;
+  const canSubmit = Boolean(emp && branchId && total > 0 && !blocked && (!needsRx || rx));
+
+  const reset = () => { setEmployeeId(''); setEmpSearch(''); setLines([{ productId: '', qty: 1 }]); setRx(false); };
+
+  return (
+    <div className="fl-grid fl-grid-21">
+      <Card title="New purchase" subtitle="The benefit limit is validated in real time before confirmation.">
+        <form className="fl-form" onSubmit={async (e) => {
+          e.preventDefault();
+          const r = await run(() => mockApi.registerConsumption(scope, { employeeId, branchId, lines, prescriptionVerified: rx }), { title: 'Purchase recorded', message: 'Benefit limit validated and deducted from the employee’s balance.' });
+          if (r.ok) { reset(); onDone(); }
+        }}>
+          <div className="fl-form-grid">
+            <Field label="Employee" span2>
+              {emp ? (
+                <div className="fl-summary-box">
+                  <div className="fl-summary-row"><strong>{emp.name}</strong><Button size="sm" variant="ghost" onClick={reset}>Change</Button></div>
+                  <div className="fl-summary-row"><span className="fl-muted">{emp.companyName} · {emp.id}</span><span>Available: <strong>{money(Math.max(remaining, 0))}</strong> of {money(emp.effectiveQuota)}</span></div>
+                </div>
+              ) : (
+                <>
+                  <input className="fl-input" placeholder="Search by employee name or ID…" value={empSearch} onChange={(e) => setEmpSearch(e.target.value)} />
+                  {matches.length > 0 && (
+                    <div className="fl-card" style={{ boxShadow: 'none' }}>
+                      {matches.map((m) => (
+                        <button key={m.id} type="button" className="fl-menu-item" onClick={() => setEmployeeId(m.id)} style={{ justifyContent: 'space-between' }}>
+                          <span>{m.name} <span className="fl-cell-sub">· {m.companyName}</span></span>
+                          {m.status === 'ACTIVE' ? <span className="fl-cell-sub">{money(Math.max(m.effectiveQuota - m.used, 0))} available</span> : <Badge tone="danger">Offboarded</Badge>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {empSearch.trim() && matches.length === 0 && <span className="hint">No matching employees found in companies with active agreements.</span>}
+                </>
+              )}
+            </Field>
+            <Field label="Branch" span2>
+              <select className="fl-select" required value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+                <option value="">Select a branch…</option>
+                {branches.map((b) => <option key={b.id} value={b.id}>{b.name} — {b.city}</option>)}
+              </select>
+            </Field>
+          </div>
+
+          <div className="fl-ticket-lines">
+            <strong style={{ fontSize: '0.84rem' }}>Products</strong>
+            {priced.map((l, i) => (
+              <div className="fl-ticket-line" key={i}>
+                <select className="fl-select" aria-label="Product" required value={l.productId} onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, productId: e.target.value } : x)))}>
+                  <option value="">Product…</option>
+                  {products.map((p) => <option key={p.id} value={p.id} disabled={p.stock === 0}>{p.name} — {money(p.price)}{p.requiresPrescription ? ' (prescription)' : ''}{p.stock === 0 ? ' · out of stock' : ''}</option>)}
+                </select>
+                <input className="fl-input" type="number" min={1} max={l.p?.stock ?? 99} aria-label="Quantity" value={l.qty} onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, qty: Math.max(1, Math.floor(Number(e.target.value) || 1)) } : x)))} />
+                <span className="line-price fl-strong fl-right">{l.p ? money(l.p.price * l.qty) : '—'}</span>
+                <Button variant="ghost" size="sm" icon={<Trash2 size={15} />} aria-label="Remove" disabled={lines.length === 1} onClick={() => setLines(lines.filter((_, k) => k !== i))} />
+              </div>
+            ))}
+            <div><Button variant="secondary" size="sm" icon={<Plus size={14} />} onClick={() => setLines([...lines, { productId: '', qty: 1 }])}>Add product</Button></div>
+          </div>
+
+          {needsRx && <label className="fl-checkbox"><input type="checkbox" checked={rx} onChange={(e) => setRx(e.target.checked)} /><span>I confirm that I verified the prescription for all products that require one.</span></label>}
+          {blocked && <Alert tone="danger" title="Unable to record purchase">{blocked}</Alert>}
+          {!canSubmit && <p className="fl-form-guidance">Select an employee, branch and at least one product. If a prescription is required, confirm that it has been verified.</p>}
+          <Button type="submit" block loading={busy} disabled={!canSubmit} icon={<CheckCircle2 size={17} />}>Validate and record purchase</Button>
+        </form>
+      </Card>
+
+      <Card title="Purchase summary">
+        <div className="fl-summary-box">
+          {priced.filter((l) => l.p).map((l, i) => <div className="fl-summary-row" key={i}><span>{l.qty}× {l.p!.name}</span><span>{money(l.p!.price * l.qty)}</span></div>)}
+          {priced.every((l) => !l.p) && <span className="fl-muted" style={{ fontSize: '0.86rem' }}>Add products to see the total.</span>}
+          <div className="fl-summary-row total"><span>Total</span><span>{money(total)}</span></div>
+          {emp && <div className="fl-summary-row"><span className="fl-muted">Balance after purchase</span><span className="fl-strong" style={{ color: blocked ? 'var(--fl-red-600)' : undefined }}>{money(remaining - total)}</span></div>}
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+// ------------------------------ Conciliación (empresa) ------------------------------
+const Reconciliation: React.FC = () => {
+  const { scope } = useScope();
+  const { run } = useRun();
+  const toast = useToast();
+  const [confirm, setConfirm] = useState(false);
+  const q = useMockQuery(() => mockApi.reconciliation(scope), [scope.tenantId]);
+  if (q.loading) return <><SkeletonCards /><Card><TableSkeleton /></Card></>;
+  if (q.error || !q.data) return <ErrorState message={q.error ?? 'No data'} onRetry={q.refetch} />;
+  const d = q.data;
+  const approved = d.record.status === 'APPROVED';
+
+  const exportCsv = async () => {
+    const r = await run(() => mockApi.reports(scope, 'conciliacion-nomina'));
+    if (r.ok) { downloadText(r.value.filename, toCsv(r.value.headers, r.value.rows)); toast.success('File generated', r.value.filename); }
+  };
+
+  return (
+    <>
+      <div className="fl-grid fl-grid-kpis">
+        <KpiCard kpi={{ label: 'Total purchases for this period', value: money(d.totals.consumed), hint: `${d.totals.tickets} validated tickets`, tone: 'info', icon: 'money' }} />
+        <KpiCard kpi={{ label: 'Payroll deduction', value: money(d.totals.deductible), hint: 'Active employees', tone: 'ok', icon: 'wallet' }} />
+        <KpiCard kpi={{ label: 'Final settlement', value: money(d.totals.settlement), hint: 'Offboarded employees', tone: d.totals.settlement ? 'danger' : 'ok', icon: 'alert' }} />
+        <KpiCard kpi={{ label: 'Status', value: approved ? 'Approved' : 'Draft', hint: approved ? `By ${d.record.approvedBy}` : periodLabel(d.period), tone: approved ? 'ok' : 'warn', icon: 'clock' }} />
+      </div>
+
+      <Card title={`Reconciliation · ${periodLabel(d.period)}`} subtitle="Employee breakdown for payroll deductions" actions={
+        <div className="fl-row">
+          <ReconciliationBadge status={d.record.status} />
+          <Button variant="secondary" size="sm" icon={<Download size={15} />} onClick={exportCsv}>Payroll file</Button>
+          {can(scope.role, 'consumption.reconcile') && !approved && <Button size="sm" variant="success" icon={<CheckCircle2 size={15} />} onClick={() => setConfirm(true)} disabled={d.rows.length === 0}>Approve reconciliation</Button>}
+        </div>} flush>
+        {approved && <div style={{ padding: '0 22px 14px' }}><Alert tone="ok" title="Period closed">Purchases for this period are locked. Pharmacies can no longer void or record purchases.</Alert></div>}
+        {d.rows.length === 0 ? <EmptyState icon={<Receipt size={26} />} title="No purchases in this period" message="Purchases recorded by pharmacies will appear here for reconciliation." /> : (
+          <div className="fl-table-wrap">
+            <table className="fl-table">
+              <thead><tr><th>Employee</th><th>Department</th><th className="num">Tickets</th><th className="num">Used</th><th>Action</th></tr></thead>
+              <tbody>
+                {d.rows.map((r) => (
+                  <tr key={r.employeeId}>
+                    <td className="fl-cell-main">{r.employeeName}<div className="fl-cell-sub">{r.employeeId}</div></td><td>{r.department}</td><td className="num">{r.tickets}</td><td className="num fl-strong">{money(r.consumed)}</td>
+                    <td>{r.action === 'DEDUCT' ? <Badge tone="info">Deduct through payroll</Badge> : <Badge tone="danger">Settle in final payroll</Badge>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <div className="fl-grid fl-grid-2">
+        <Card title="By pharmacy" flush>
+          {d.byPharmacy.length === 0 ? <EmptyState title="No data" /> : <div className="fl-table-wrap"><table className="fl-table"><tbody>{d.byPharmacy.map((p) => <tr key={p.pharmacyName}><td className="fl-cell-main">{p.pharmacyName}</td><td className="num">{p.tickets} tickets</td><td className="num fl-strong">{money(p.amount)}</td></tr>)}</tbody></table></div>}
+        </Card>
+        <Card title="Previous periods" flush>
+          {d.history.length === 0 ? <EmptyState title="No history yet" /> : <div className="fl-table-wrap"><table className="fl-table"><tbody>{d.history.map((h) => <tr key={h.period}><td className="fl-cell-main">{periodLabel(h.period)}</td><td className="num">{h.tickets} tickets</td><td className="num fl-strong">{money(h.consumed)}</td><td><ReconciliationBadge status={h.status} /></td></tr>)}</tbody></table></div>}
+        </Card>
+      </div>
+
+      {confirm && (
+        <ConfirmDialog title="Approve reconciliation" confirmLabel="Approve and close period"
+          message={`This will approve ${money(d.totals.consumed)} (${money(d.totals.deductible)} to deduct through payroll and ${money(d.totals.settlement)} to settle). Purchases for this period will be locked.`}
+          onCancel={() => setConfirm(false)}
+          onConfirm={async () => { const r = await run(() => mockApi.approveReconciliation(scope), { title: 'Reconciliation approved', message: 'You can now download the payroll file.' }); if (r.ok) setConfirm(false); }} />
+      )}
+    </>
+  );
+};
+
+export const ConsumptionReconciliationPage: React.FC = () => {
+  const { scope } = useScope();
+  const pharmacy = scope.role === 'PHARMACY';
+  const [tab, setTab] = useState(pharmacy ? 'register' : 'reconciliation');
+  return (
+    <>
+      <PageHeader
+        title={pharmacy ? 'Purchases' : 'Reconciliation & Purchases'}
+        subtitle={pharmacy ? 'Record employee purchases with real-time benefit limit validation.' : 'Purchases recorded by pharmacies, ready for payroll deductions.'}
+        source="mock" />
+      <Tabs value={tab} onChange={setTab} tabs={pharmacy
+        ? [{ id: 'register', label: 'Record purchase', icon: <ShoppingBag size={16} /> }, { id: 'history', label: 'History', icon: <Receipt size={16} /> }]
+        : [{ id: 'reconciliation', label: 'Monthly reconciliation', icon: <CheckCircle2 size={16} /> }, { id: 'history', label: 'Purchases', icon: <Receipt size={16} /> }]} />
+      {tab === 'register' && pharmacy && <Register onDone={() => setTab('history')} />}
+      {tab === 'reconciliation' && !pharmacy && <Reconciliation />}
+      {tab === 'history' && <History />}
+    </>
+  );
+};
