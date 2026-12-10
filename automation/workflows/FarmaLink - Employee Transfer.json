@@ -1,0 +1,240 @@
+{
+  "name": "FarmaLink - Employee Transfer",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "farmalink/employee-transfer",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3d2c303d-4c65-43f2-809e-002c61605041",
+      "name": "Webhook",
+      "webhookId": "c5b09673-e009-4693-b08a-d89b2e0a35e0"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.body ?? $input.first().json;\nconst employeeEmail = String(raw.employeeEmail || '').trim();\nconst fromCompany = String(raw.fromCompany || '').trim();\nconst toCompany = String(raw.toCompany || '').trim();\nconst transferDate = String(raw.transferDate || '').trim();\n\nif (!employeeEmail || !fromCompany || !toCompany || !transferDate) {\n  return [{\n    json: {\n      valid: false,\n      error: 'Faltan campos obligatorios: employeeEmail, fromCompany, toCompany, transferDate'\n    }\n  }];\n}\n\nif (fromCompany.toLowerCase() === toCompany.toLowerCase()) {\n  return [{\n    json: {\n      valid: false,\n      error: 'La empresa de origen y la empresa de destino no pueden ser iguales'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    valid: true,\n    employeeEmail,\n    fromCompany,\n    toCompany,\n    transferDate\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "128539e8-9c6e-474a-97d4-ccae837549c5",
+      "name": "Validate Transfer"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2873e0aa-3556-4eca-8a1d-319a731b2276",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "2444d70a-d407-49b5-8d3a-efa322df3542",
+      "name": "Is Valid"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\":\"REJECTED\",\"reason\":\"={{ $('Validate Transfer').item.json.error }}\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        96
+      ],
+      "id": "e4a18d79-0af6-40f9-8fb2-218f7c9f8d42",
+      "name": "Reject Transfer"
+    },
+    {
+      "parameters": {
+        "url": "{{ $env.ORGANIZATION_SERVICE_URL + '/api/v1/organizations/companies' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "a5c436ac-ceb8-46de-82ea-2797203cd291",
+      "name": "Get Companies"
+    },
+    {
+      "parameters": {
+        "jsCode": "const transfer = $('Validate Transfer').item.json;\nconst companiesResponse = $input.first().json;\nconst list = Array.isArray(companiesResponse)\n  ? companiesResponse\n  : (companiesResponse.items ?? companiesResponse.content ?? companiesResponse.data ?? []);\n\nconst findCompany = (name) =>\n  list.find((c) =>\n    String(c.tradeName || c.name || c.legalName || '').toLowerCase() === name.toLowerCase()\n  );\n\nconst originFound = findCompany(transfer.fromCompany);\nconst targetFound = findCompany(transfer.toCompany);\n\nreturn [{\n  json: {\n    status: originFound && targetFound ? 'TRANSFER_READY' : 'COMPANY_NOT_FOUND',\n    transferId: `TRF-${Date.now()}`,\n    employeeEmail: transfer.employeeEmail,\n    transferDate: transfer.transferDate,\n    originCompany: originFound || { requestedName: transfer.fromCompany, found: false },\n    targetCompany: targetFound || { requestedName: transfer.toCompany, found: false },\n    quotaAndAgreementAction: {\n      mode: 'CONTROLLED_SIMULATION',\n      closePreviousQuota: Boolean(originFound),\n      openNewQuota: Boolean(targetFound),\n      note: 'Paso controlado hasta integrar microservicios de cupos/convenios'\n    },\n    processedAt: new Date().toISOString()\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "6014dc26-f67e-4b6a-92d8-8b3be977f438",
+      "name": "Build Transfer Result"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1344,
+        -96
+      ],
+      "id": "72e452f1-31cc-42b9-85d4-47f46465e5c1",
+      "name": "Final Response"
+    },
+    {
+      "parameters": {
+        "method": "=POST",
+        "url": "{{ $env.IDENTITY_SERVICE_URL + '/api/v1/identity/auth/login' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"identifier\": \"{{ $env.FARMALINK_SERVICE_IDENTIFIER }}\",\n  \"password\": \"{{ $env.FARMALINK_SERVICE_PASSWORD }}\",\n  \"useActiveDirectory\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "a46cd4de-b6bf-40d2-b81a-172b074ffc01",
+      "name": "Login Identity"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Transfer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Transfer": {
+      "main": [
+        [
+          {
+            "node": "Is Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid": {
+      "main": [
+        [
+          {
+            "node": "Login Identity",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Transfer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Companies": {
+      "main": [
+        [
+          {
+            "node": "Build Transfer Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Transfer Result": {
+      "main": [
+        [
+          {
+            "node": "Final Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login Identity": {
+      "main": [
+        [
+          {
+            "node": "Get Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "0ed6afb1-f2f7-4ec4-b84b-5176fc55bd92",
+  "meta": {
+    "instanceId": "c4840739c3cf2e1014e2328fe7382030cf2396c4014dfdcdf05642104ba73874"
+  },
+  "nodeGroups": [],
+  "id": "qnZBHF2RodxOcLgf",
+  "tags": []
+}
