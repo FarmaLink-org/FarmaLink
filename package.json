@@ -1,0 +1,29 @@
+{
+  "name": "farmalink",
+  "version": "1.0.0",
+  "description": "<p align=\"center\">\r   <strong>Connecting pharmacies, companies, and employees through smarter benefit management.</strong>\r </p>",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FarmaLink-org/FarmaLink.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/FarmaLink-org/FarmaLink/issues"
+  },
+  "homepage": "https://github.com/FarmaLink-org/FarmaLink#readme",
+  "devDependencies": {
+    "@nx/gradle": "^24.1.1",
+    "nx": "^24.1.1"
+  }
+}

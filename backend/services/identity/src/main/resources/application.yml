@@ -1,0 +1,38 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: identity-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/farmalink_identity}
+    username: ${SPRING_DATASOURCE_USERNAME:farmalink}
+    password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: identity
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+app:
+  service:
+    name: ${SPRING_APPLICATION_NAME:identity-service}
+    version: ${APP_VERSION:0.1.0-SNAPSHOT}
+    environment: ${APP_ENV:local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  auth:
+    active-directory:
+      enabled: ${AD_ENABLED:false}
+      domain: ${AD_DOMAIN:corp.farmalink.local}
+      provider-type: ${AD_PROVIDER_TYPE:LDAP_OIDC}

@@ -1,0 +1,274 @@
+﻿name: Deploy FarmaLink Backend - QA
+
+on:
+  push:
+    branches:
+      - qa
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  APP_ENV: qa
+  DOCKER_TARGET: runtime-qa
+
+jobs:
+  plan-affected:
+    name: Plan Affected Services (QA)
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has-services: ${{ steps.plan.outputs.has_services }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Resolve affected services with Dockerfile
+        id: plan
+        shell: bash
+        run: |
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="HEAD~1"
+          fi
+          HEAD_SHA="${{ github.sha }}"
+
+          AFFECTED_RAW=$(npx nx show projects --affected --base="$BASE" --head="$HEAD_SHA" 2>/dev/null || true)
+          DIFF_FILES=$(git diff --name-only "$BASE" "$HEAD_SHA" 2>/dev/null || true)
+
+          echo "nx show projects --affected output:"
+          echo "$AFFECTED_RAW"
+          echo "git diff files:"
+          echo "$DIFF_FILES"
+
+          MATRIX_JSON=$(node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const raw = process.env.AFFECTED_RAW || "";
+            const diffFiles = (process.env.DIFF_FILES || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+            const servicesRoot = path.join("backend", "services");
+            const allServices = fs.existsSync(servicesRoot)
+              ? fs.readdirSync(servicesRoot).filter(d => fs.existsSync(path.join(servicesRoot, d, "Dockerfile")))
+              : [];
+
+            const tokens = raw.split(/\r?\n/).map(s => s.trim().toLowerCase()).filter(Boolean);
+
+            const fromNx = allServices.filter(svc => {
+              const s = svc.toLowerCase();
+              return tokens.some(t =>
+                t === s ||
+                t === `services:${s}` ||
+                t === `services-${s}` ||
+                t === `backend-services-${s}` ||
+                t.endsWith(`:${s}`) ||
+                t.endsWith(`-${s}`)
+              );
+            });
+
+            const fromDiff = diffFiles
+              .map(f => f.replace(/\\/g, "/"))
+              .map(f => {
+                const m = f.match(/^backend\/services\/([^/]+)\//);
+                return m ? m[1] : null;
+              })
+              .filter(Boolean)
+              .filter(svc => allServices.includes(svc));
+
+            const unique = [...new Set([...fromNx, ...fromDiff])];
+            console.log(JSON.stringify(unique));
+          ') env AFFECTED_RAW="$AFFECTED_RAW" DIFF_FILES="$DIFF_FILES"
+
+          if [ "$MATRIX_JSON" = "[]" ]; then
+            echo "has_services=false" >> "$GITHUB_OUTPUT"
+            echo "matrix={\"service\":[]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_services=true" >> "$GITHUB_OUTPUT"
+            echo "matrix={\"service\":$MATRIX_JSON}" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy-qa:
+    name: Build, Test & Deploy QA (${{ matrix.service }})
+    needs: plan-affected
+    if: needs.plan-affected.outputs.has_services == 'true'
+    runs-on: ubuntu-latest
+    environment: qa
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan-affected.outputs.matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Run unit tests for ${{ matrix.service }}
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          chmod +x backend/gradlew
+          ./backend/gradlew --no-daemon -p backend ":services:${SERVICE}:test"
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push container image (${{ env.DOCKER_TARGET }})
+        id: build_image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          SERVICE: ${{ matrix.service }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          SVC_UPPER=$(echo "$SERVICE" | tr '[:lower:]' '[:upper:]')
+          REPO_VAR="ECR_${SVC_UPPER}_REPO"
+          REPO_NAME="${!REPO_VAR:-farmalink-${SERVICE}}"
+          IMAGE_URI="${REGISTRY}/${REPO_NAME}:${IMAGE_TAG}"
+
+          docker build \
+            -f "backend/services/${SERVICE}/Dockerfile" \
+            --target "${{ env.DOCKER_TARGET }}" \
+            -t "$IMAGE_URI" \
+            -t "${REGISTRY}/${REPO_NAME}:qa-latest" \
+            backend
+
+          docker push "$IMAGE_URI"
+          docker push "${REGISTRY}/${REPO_NAME}:qa-latest"
+          echo "IMAGE_URI=$IMAGE_URI" >> "$GITHUB_ENV"
+
+      - name: Render and register ECS Task Definition
+        id: register_td
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          python3 - <<'EOF'
+          import json, os
+
+          svc = os.environ["SERVICE"]
+          account_id = os.environ["AWS_ACCOUNT_ID"]
+          region = os.environ["AWS_REGION"]
+          app_env = os.environ["APP_ENV"]
+          image_uri = os.environ["IMAGE_URI"]
+
+          src_path = f"infrastructure/aws/task-definitions/{svc}-task-definition.json"
+          dst_path = f"/tmp/{svc}-taskdef-qa.json"
+
+          with open(src_path, "r", encoding="utf-8") as f:
+              content = f.read()
+
+          content = (
+              content.replace("__ACCOUNT_ID__", account_id)
+                     .replace("__AWS_REGION__", region)
+                     .replace("__IMAGE_URI__", image_uri)
+          )
+
+          data = json.loads(content)
+          for c in data.get("containerDefinitions", []):
+              env_list = c.setdefault("environment", [])
+              updated = False
+              for env_item in env_list:
+                  if env_item.get("name") == "APP_ENV":
+                      env_item["value"] = app_env
+                      updated = True
+              if not updated:
+                  env_list.append({"name": "APP_ENV", "value": app_env})
+
+          with open(dst_path, "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+          EOF
+
+          TD_ARN=$(aws ecs register-task-definition \
+            --cli-input-json "file:///tmp/${{ matrix.service }}-taskdef-qa.json" \
+            --query 'taskDefinition.taskDefinitionArn' --output text)
+
+          echo "TD_ARN=$TD_ARN" >> "$GITHUB_ENV"
+
+      - name: Deploy via CodeDeploy (Blue/Green)
+        id: deploy_codedeploy
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          python3 - <<'EOF'
+          import json, os
+
+          svc = os.environ["SERVICE"]
+          td_arn = os.environ["TD_ARN"]
+          appspec_path = f"infrastructure/aws/codedeploy/{svc}-appspec.yaml"
+          out_path = f"/tmp/{svc}-rev-qa.json"
+
+          with open(appspec_path, "r", encoding="utf-8") as f:
+              spec_text = f.read().replace("<TASK_DEFINITION>", td_arn)
+
+          payload = {
+              "revisionType": "AppSpecContent",
+              "appSpecContent": {
+                  "content": spec_text,
+                  "sha256": ""
+              }
+          }
+          with open(out_path, "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+          EOF
+
+          SVC_UPPER=$(echo "$SERVICE" | tr '[:lower:]' '[:upper:]')
+          APP_VAR="CODEDEPLOY_${SVC_UPPER}_APP"
+          DG_VAR="CODEDEPLOY_${SVC_UPPER}_DG"
+          APP_NAME="${!APP_VAR:-farmalink-${SERVICE}-qa}"
+          DG_NAME="${!DG_VAR:-farmalink-${SERVICE}-dg-qa}"
+
+          DEP_ID=$(aws deploy create-deployment \
+            --application-name "$APP_NAME" \
+            --deployment-group-name "$DG_NAME" \
+            --revision "file:///tmp/${SERVICE}-rev-qa.json" \
+            --query 'deploymentId' --output text)
+
+          echo "DEP_ID=$DEP_ID" >> "$GITHUB_ENV"
+          aws deploy wait deployment-successful --deployment-id "$DEP_ID"
+
+      - name: Verify health endpoint and rollback if unhealthy
+        if: always() && steps.deploy_codedeploy.outcome == 'success'
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          set -e
+          SVC_UPPER=$(echo "$SERVICE" | tr '[:lower:]' '[:upper:]')
+          URL_VAR="${SVC_UPPER}_HEALTH_URL"
+          HEALTH_URL="${!URL_VAR:-}"
+
+          if [ -z "$HEALTH_URL" ]; then
+            echo "No health URL configured for ${SVC_UPPER}_HEALTH_URL; skipping HTTP probe."
+            exit 0
+          fi
+
+          for i in $(seq 1 10); do
+            if curl -fsS "$HEALTH_URL" >/dev/null; then
+              echo "Health check passed for ${SERVICE} on attempt $i"
+              exit 0
+            fi
+            sleep 6
+          done
+
+          echo "Health check failed for ${SERVICE}; stopping deployment ${{ env.DEP_ID }} with auto-rollback."
+          aws deploy stop-deployment --deployment-id "${{ env.DEP_ID }}" --auto-rollback-enabled || true
+          exit 1
