@@ -1,0 +1,59 @@
+{
+  "name": "farmalink-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "FarmaLink escritorio (Electron) - reutiliza ../web",
+  "author": "FarmaLink",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "build:web": "npm --prefix ../web run build",
+    "copy:web": "node scripts/copy-web.cjs",
+    "dev": "concurrently -k \"npm --prefix ../web run dev\" \"wait-on http://localhost:5173 && cross-env ELECTRON_DEV=1 electron .\"",
+    "start": "npm run build:web && npm run copy:web && electron .",
+    "dist": "npm run build:web && npm run copy:web && electron-builder",
+    "dist:win": "npm run build:web && npm run copy:web && electron-builder --win",
+    "dist:mac": "npm run build:web && npm run copy:web && electron-builder --mac",
+    "dist:linux": "npm run build:web && npm run copy:web && electron-builder --linux"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "cross-env": "^7.0.3",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.farmalink.desktop",
+    "productName": "FarmaLink",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "web-dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.business"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office"
+    }
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}
