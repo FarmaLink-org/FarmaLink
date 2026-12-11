@@ -16,7 +16,7 @@
       ],
       "id": "3d2c303d-4c65-43f2-809e-002c61605041",
       "name": "Webhook",
-      "webhookId": "c5b09673-e009-4693-b08a-d89b2e0a35e0"
+      "webhookId": "c5b09673-e009-4693-b88a-d89b2e0a35e0"
     },
     {
       "parameters": {
@@ -82,13 +82,31 @@
     },
     {
       "parameters": {
-        "url": "{{ $env.ORGANIZATION_SERVICE_URL + '/api/v1/organizations/companies' }}",
+        "method": "=POST",
+        "url": "={{ $env.IDENTITY_SERVICE_URL + '/api/v1/identity/auth/login' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ identifier: $env.FARMALINK_SERVICE_IDENTIFIER, password: $env.FARMALINK_SERVICE_PASSWORD, useActiveDirectory: false }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "a46cd4de-b6bf-40d2-b81a-172b074ffc01",
+      "name": "Login Identity"
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.ORGANIZATION_SERVICE_URL + '/api/v1/organizations/companies' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "Authorization",
-              "value": "=Bearer {{ $json.token }}"
+              "value": "={{ 'Bearer ' + $('Login Identity').item.json.token }}"
             }
           ]
         },
@@ -128,24 +146,6 @@
       ],
       "id": "72e452f1-31cc-42b9-85d4-47f46465e5c1",
       "name": "Final Response"
-    },
-    {
-      "parameters": {
-        "method": "=POST",
-        "url": "{{ $env.IDENTITY_SERVICE_URL + '/api/v1/identity/auth/login' }}",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "{\n  \"identifier\": \"{{ $env.FARMALINK_SERVICE_IDENTIFIER }}\",\n  \"password\": \"{{ $env.FARMALINK_SERVICE_PASSWORD }}\",\n  \"useActiveDirectory\": false\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        672,
-        -96
-      ],
-      "id": "a46cd4de-b6bf-40d2-b81a-172b074ffc01",
-      "name": "Login Identity"
     }
   ],
   "pinData": {},
@@ -190,6 +190,17 @@
         ]
       ]
     },
+    "Login Identity": {
+      "main": [
+        [
+          {
+            "node": "Get Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Get Companies": {
       "main": [
         [
@@ -206,17 +217,6 @@
         [
           {
             "node": "Final Response",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Login Identity": {
-      "main": [
-        [
-          {
-            "node": "Get Companies",
             "type": "main",
             "index": 0
           }

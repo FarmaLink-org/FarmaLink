@@ -7,3 +7,6 @@ CREATE DATABASE farmalink_reconciliation;
 CREATE DATABASE farmalink_campaign;
 CREATE DATABASE farmalink_identity;
 CREATE DATABASE farmalink_organization;
+CREATE DATABASE farmalink_notification;
+CREATE DATABASE farmalink_analytics;
+CREATE DATABASE farmalink_integration;
