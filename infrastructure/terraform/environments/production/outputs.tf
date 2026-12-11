@@ -27,3 +27,13 @@ output "common_tags" {
   description = "Common resource tags."
   value       = local.common_tags
 }
+
+output "ecr_repository_urls" {
+  description = "ECR repository URLs for all FarmaLink services in production."
+  value       = module.ecr.repository_urls
+}
+
+output "ecr_repository_arns" {
+  description = "ECR repository ARNs for all FarmaLink services in production."
+  value       = module.ecr.repository_arns
+}
