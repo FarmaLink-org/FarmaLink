@@ -6,13 +6,11 @@ const config: CapacitorConfig = {
   // Reutiliza el build de la web
   webDir: '../web/dist',
   server: {
-    // Origen http://localhost en Android => permite llamar a APIs http:// (desarrollo)
-    // sin bloqueo por contenido mixto. En producción usa HTTPS y cambia a 'https'.
-    androidScheme: 'http',
-    cleartext: true
+    androidScheme: 'https',
+    cleartext: false
   },
   android: {
-    allowMixedContent: true
+    allowMixedContent: false
   },
   plugins: {
     SplashScreen: { launchShowDuration: 800, backgroundColor: '#ffffff' },
