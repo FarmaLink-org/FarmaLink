@@ -16,3 +16,12 @@ locals {
     "${var.project_name}-${var.environment}"
   )
 }
+
+module "ecr" {
+  source = "../../modules/ecr"
+
+  environment        = var.environment
+  image_tag_mutability = "IMMUTABLE"
+  max_image_count    = 30
+  common_tags        = local.common_tags
+}
