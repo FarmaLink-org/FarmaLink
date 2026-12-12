@@ -9,6 +9,7 @@ import com.farmalink.workforce.domain.port.in.RegisterEmployeeUseCase;
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,6 +36,7 @@ public class WorkforceEmployeeController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN','COMPANY')")
     public ResponseEntity<EmployeeResponse> createEmployee(@Valid @RequestBody CreateEmployeeRequest request) {
         RegisterEmployeeCommand command = new RegisterEmployeeCommand(
                 request.id(),
@@ -53,12 +55,14 @@ public class WorkforceEmployeeController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','COMPANY','PHARMACY')")
     public ResponseEntity<EmployeeResponse> getEmployeeById(@PathVariable String id) {
         Employee employee = getEmployeeUseCase.getById(id);
         return ResponseEntity.ok(EmployeeResponse.fromDomain(employee));
     }
 
     @GetMapping("/{id}/quota")
+    @PreAuthorize("hasAnyRole('ADMIN','COMPANY','PHARMACY')")
     public ResponseEntity<QuotaResponse> getEmployeeQuota(@PathVariable String id) {
         QuotaCalculation calculation = getEmployeeQuotaUseCase.getQuotaByEmployeeId(id);
         return ResponseEntity.ok(QuotaResponse.fromDomain(calculation));
