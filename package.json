@@ -1,7 +1,7 @@
 {
   "name": "farmalink",
   "version": "1.0.0",
-  "description": "<p align=\"center\">\r   <strong>Connecting pharmacies, companies, and employees through smarter benefit management.</strong>\r </p>",
+  "description": "<p align=\"center\"><strong>Connecting pharmacies, companies, and employees through smarter benefit management.</strong></p>",
   "main": "index.js",
   "directories": {
     "doc": "docs",
