@@ -3,15 +3,19 @@ package com.farmalink.identity.application.service;
 import com.farmalink.identity.domain.model.AuthenticatedUser;
 import com.farmalink.identity.domain.port.in.AuthenticateUserUseCase;
 import com.farmalink.identity.domain.port.out.ActiveDirectoryPort;
+import com.farmalink.identity.domain.port.out.DirectoryAuthenticationPort;
 import com.farmalink.identity.infrastructure.adapter.out.persistence.RoleEntity;
 import com.farmalink.identity.infrastructure.adapter.out.persistence.RoleRepository;
 import com.farmalink.identity.infrastructure.adapter.out.persistence.UserEntity;
 import com.farmalink.identity.infrastructure.adapter.out.persistence.UserRepository;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -26,22 +30,25 @@ import org.springframework.transaction.annotation.Transactional;
 public class IdentityAuthService implements AuthenticateUserUseCase {
 
     private final ActiveDirectoryPort activeDirectoryPort;
+    private final DirectoryAuthenticationPort directoryAuthenticationPort;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final Map<String, AuthenticatedUser> activeSessions = new ConcurrentHashMap<>();
 
     public IdentityAuthService(
             ActiveDirectoryPort activeDirectoryPort,
+            DirectoryAuthenticationPort directoryAuthenticationPort,
             UserRepository userRepository,
             RoleRepository roleRepository
     ) {
         this.activeDirectoryPort = activeDirectoryPort;
+        this.directoryAuthenticationPort = directoryAuthenticationPort;
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthenticatedUser login(
             String identifier,
             String password,
@@ -52,7 +59,70 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
             throw new IllegalArgumentException("Credenciales obligatorias");
         }
 
-        String cleanId = identifier.trim().toLowerCase();
+        String cleanId = identifier.trim().toLowerCase(Locale.ROOT);
+
+        if (useActiveDirectory) {
+            if (!activeDirectoryPort.isDirectoryEnabled()) {
+                throw new SecurityException("Active Directory authentication is disabled");
+            }
+
+            DirectoryAuthenticationPort.DirectoryAuthResult adResult =
+                    directoryAuthenticationPort.authenticate(identifier.trim(), password);
+
+            String resolvedRole = resolveRoleFromDirectory(adResult.mappedRoles(), requestedRole);
+            RoleEntity roleEntity = roleRepository.findByCodeIgnoreCase(resolvedRole)
+                    .orElseThrow(() -> new IllegalStateException("Role not configured: " + resolvedRole));
+
+            String principal = adResult.principalName() != null && !adResult.principalName().isBlank()
+                    ? adResult.principalName().trim().toLowerCase(Locale.ROOT)
+                    : cleanId;
+            String domain = activeDirectoryPort.getDirectoryDomain();
+            String email = principal.contains("@")
+                    ? principal
+                    : (domain != null && !domain.isBlank() ? principal + "@" + domain.trim().toLowerCase(Locale.ROOT) : principal + "@local");
+            String baseUsername = email.contains("@")
+                    ? email.substring(0, email.indexOf('@')).replaceAll("[^a-z0-9._-]", "")
+                    : email.replaceAll("[^a-z0-9._-]", "");
+            if (baseUsername.isBlank()) {
+                baseUsername = "ad_user";
+            }
+
+            final String usernameLookup = baseUsername;
+            UserEntity user = userRepository.findByEmailIgnoreCaseOrUsernameIgnoreCase(email, usernameLookup)
+                    .orElseGet(() -> {
+                        String uniqueUsername = userRepository.existsByUsernameIgnoreCase(usernameLookup)
+                                ? usernameLookup + "_" + UUID.randomUUID().toString().substring(0, 6)
+                                : usernameLookup;
+                        UserEntity newUser = new UserEntity();
+                        newUser.setId(UUID.randomUUID());
+                        newUser.setUsername(uniqueUsername);
+                        newUser.setEmail(email);
+                        newUser.setPasswordHash(hash(UUID.randomUUID().toString()));
+                        newUser.setFullName(
+                                adResult.displayName() != null && !adResult.displayName().isBlank()
+                                        ? adResult.displayName()
+                                        : capitalizeWords(usernameLookup.replace('.', ' '))
+                        );
+                        newUser.setOrganizationId("00000000-0000-0000-0000-000000000001");
+                        newUser.setAuthProvider("AD");
+                        newUser.setActive(true);
+                        newUser.setRoles(Set.of(roleEntity));
+                        return userRepository.save(newUser);
+                    });
+
+            if (!user.isActive()) {
+                throw new SecurityException("User account is inactive");
+            }
+
+            String source = "ACTIVE_DIRECTORY (" + activeDirectoryPort.getDirectoryDomain() + ")";
+            return createSession(
+                    user.getEmail(),
+                    user.getFullName(),
+                    resolvedRole,
+                    user.getOrganizationId(),
+                    source
+            );
+        }
 
         Optional<UserEntity> found = userRepository.findByEmailIgnoreCaseOrUsernameIgnoreCase(cleanId, cleanId);
         if (found.isPresent()) {
@@ -65,34 +135,16 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
                     .findFirst()
                     .orElse("COMPANY");
 
-            boolean isAdUser = useActiveDirectory || "ACTIVE_DIRECTORY".equalsIgnoreCase(user.getAuthProvider());
-            if (!isAdUser && !passwordMatches(password, user.getPasswordHash())) {
+            if (!passwordMatches(password, user.getPasswordHash())) {
                 throw new SecurityException("Invalid password");
             }
-
-            String source = isAdUser
-                    ? "ACTIVE_DIRECTORY (" + activeDirectoryPort.getDirectoryDomain() + ")"
-                    : "LOCAL_IDENTITY";
 
             return createSession(
                     user.getEmail(),
                     user.getFullName(),
                     primaryRole,
                     user.getOrganizationId(),
-                    source
-            );
-        }
-
-        if (useActiveDirectory && cleanId.contains("@")) {
-            String normalizedRole = normalizeRole(requestedRole);
-            String domainPart = cleanId.substring(cleanId.indexOf('@') + 1);
-            String displayName = cleanId.substring(0, cleanId.indexOf('@')).replace('.', ' ');
-            return createSession(
-                    cleanId,
-                    capitalizeWords(displayName) + " (" + domainPart + ")",
-                    normalizedRole,
-                    "00000000-0000-0000-0000-000000000001",
-                    "ACTIVE_DIRECTORY (" + domainPart + ")"
+                    "LOCAL_IDENTITY"
             );
         }
 
@@ -106,7 +158,7 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
                 || password == null || password.length() < 8) {
             throw new IllegalArgumentException("Enter a valid name and email. Password must contain at least 8 characters.");
         }
-        String cleanEmail = email.trim().toLowerCase();
+        String cleanEmail = email.trim().toLowerCase(Locale.ROOT);
         if (userRepository.existsByEmailIgnoreCase(cleanEmail)) {
             throw new IllegalArgumentException("An account with this email already exists.");
         }
@@ -129,7 +181,7 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
 
         String orgId = UUID.randomUUID().toString();
         String displayName = fullName.trim()
-                + (organizationName == null || organizationName.isBlank() ? "" : " · " + organizationName.trim());
+                + (organizationName == null || organizationName.isBlank() ? "" : " - " + organizationName.trim());
 
         UserEntity entity = new UserEntity();
         entity.setId(UUID.randomUUID());
@@ -144,6 +196,25 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
 
         userRepository.save(entity);
         return createSession(cleanEmail, displayName, normalizedRole, orgId, "LOCAL_IDENTITY");
+    }
+
+    private String resolveRoleFromDirectory(List<String> mappedRoles, String requestedRole) {
+        if (mappedRoles != null && !mappedRoles.isEmpty()) {
+            if (requestedRole != null && !requestedRole.isBlank()) {
+                String normalizedReq = normalizeRole(requestedRole);
+                if (mappedRoles.contains(normalizedReq)) {
+                    return normalizedReq;
+                }
+            }
+            if (mappedRoles.contains("ADMIN")) {
+                return "ADMIN";
+            }
+            if (mappedRoles.contains("COMPANY")) {
+                return "COMPANY";
+            }
+            return mappedRoles.get(0);
+        }
+        return normalizeRole(requestedRole);
     }
 
     private String hash(String value) {
@@ -170,7 +241,7 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
             PBEKeySpec spec = new PBEKeySpec(value.toCharArray(), salt, 120_000, expected.length * 8);
             byte[] actual = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
             spec.clearPassword();
-            return java.security.MessageDigest.isEqual(expected, actual);
+            return MessageDigest.isEqual(expected, actual);
         } catch (Exception ex) {
             return false;
         }
@@ -230,7 +301,7 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
 
     private String normalizeRole(String role) {
         if (role == null) return "COMPANY";
-        return switch (role.trim().toUpperCase()) {
+        return switch (role.trim().toUpperCase(Locale.ROOT)) {
             case "PHARMACY", "FARMACIA" -> "PHARMACY";
             case "ADMIN", "ADMINISTRADOR" -> "ADMIN";
             default -> "COMPANY";
@@ -243,7 +314,7 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
         for (String p : parts) {
             if (!p.isBlank()) {
                 sb.append(Character.toUpperCase(p.charAt(0)))
-                        .append(p.substring(1).toLowerCase())
+                        .append(p.substring(1).toLowerCase(Locale.ROOT))
                         .append(" ");
             }
         }
