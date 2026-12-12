@@ -95,6 +95,17 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
+      - name: Resolve Gradle plugins (retry on 429)
+        working-directory: backend
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3 4; do
+            ./gradlew help -q && exit 0
+            echo "Gradle resolution failed (attempt $i), retrying in $((i*20))s..."
+            sleep $((i*20))
+          done
+          exit 1
+
       - name: Run unit tests
         working-directory: backend
         run: chmod +x gradlew && ./gradlew test jacocoTestReport --continue
@@ -173,6 +184,17 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
+      - name: Resolve Gradle plugins (retry on 429)
+        working-directory: backend
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3 4; do
+            ./gradlew help -q && exit 0
+            echo "Gradle resolution failed (attempt $i), retrying in $((i*20))s..."
+            sleep $((i*20))
+          done
+          exit 1
+
       - name: Run functional tests
         working-directory: backend
         run: chmod +x gradlew && ./gradlew functionalTest jacocoTestReport --continue
@@ -234,6 +256,17 @@ jobs:
             psql -v ON_ERROR_STOP=1 -h localhost -p 5433 -U farmalink -d "farmalink_$s" \
               -f "backend/database/$s/01_schema.sql" -f "backend/database/$s/02_seed.sql"
           done
+          
+      - name: Resolve Gradle plugins (retry on 429)
+        working-directory: backend
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3 4; do
+            ./gradlew help -q && exit 0
+            echo "Gradle resolution failed (attempt $i), retrying in $((i*20))s..."
+            sleep $((i*20))
+          done
+          exit 1
 
       - name: Build service jars
         working-directory: backend
@@ -248,7 +281,7 @@ jobs:
           declare -A ports=( [identity]=8081 [organization]=8082 [workforce]=8083 [consumption]=8084 )
           for s in "${!ports[@]}"; do
             jar=$(ls backend/services/$s/build/libs/*.jar | grep -v -- '-plain.jar' | head -n 1)
-            SERVER_PORT=${ports[$s]} APP_ENV=ci nohup java -jar "$jar" > "load-logs/$s.log" 2>&1 &
+            SERVER_PORT=${ports[$s]} APP_ENV=local nohup java -jar "$jar" > "load-logs/$s.log" 2>&1 &
           done
           for s in "${!ports[@]}"; do
             echo "Waiting for $s on ${ports[$s]}..."
