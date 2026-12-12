@@ -77,3 +77,7 @@ venv/
 *.tmp
 *.bak
 *.swp
+
+# Evidencia de pruebas (FAR-43)
+reports/
+k6-summary.json
