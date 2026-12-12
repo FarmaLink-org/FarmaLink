@@ -95,18 +95,23 @@ def k6(title, path):
         out(":x: No se generó el resumen de k6.\n")
         return 1
     m = json.load(open(path))["metrics"]
-    dur, failed, checks = m["http_req_duration"], m["http_req_failed"], m.get("checks", {})
+
+    def vals(name):
+        # handleSummary anida en "values"; --summary-export los deja planos.
+        metric = m.get(name, {})
+        return metric.get("values", metric)
+
+    reqs, dur, failed, checks = vals("http_reqs"), vals("http_req_duration"), vals("http_req_failed"), vals("checks")
     out("| Métrica | Valor |\n|---|---:|")
-    out(f"| Peticiones | {m['http_reqs']['count']} |")
-    out(f"| Throughput | {m['http_reqs']['rate']:.1f} req/s |")
-    out(f"| Latencia media | {dur['avg']:.1f} ms |")
-    out(f"| Latencia p(95) | {dur['p(95)']:.1f} ms (umbral < 500) |")
-    out(f"| Errores HTTP | {failed.get('value', 0) * 100:.2f}% (umbral < 1%) |")
+    out(f"| Peticiones | {reqs.get('count', 'n/a')} |")
+    out(f"| Throughput | {reqs.get('rate', 0):.1f} req/s |")
+    out(f"| Latencia media | {dur.get('avg', 0):.1f} ms |")
+    out(f"| Latencia p(95) | {dur.get('p(95)', 0):.1f} ms (umbral < 500) |")
+    out(f"| Errores HTTP | {(failed.get('rate', failed.get('value', 0))) * 100:.2f}% (umbral < 1%) |")
     if checks:
-        out(f"| Checks OK | {checks.get('value', 0) * 100:.1f}% |")
+        out(f"| Checks OK | {(checks.get('rate', checks.get('value', 0))) * 100:.1f}% |")
     out("")
     return 0
-
 
 if __name__ == "__main__":
     mode, title, *args = sys.argv[1:]
