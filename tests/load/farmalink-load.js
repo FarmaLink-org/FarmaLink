@@ -44,10 +44,10 @@ export default function () {
   });
 
   // Endpoint protegido sin token: debe rechazar (401) y no caerse bajo carga.
-  const unauth = http.get(`${services.workforce}/api/v1/workforce/employees`);
+  const unauth = http.get(`${services.workforce}/api/v1/workforce/employees`, {
+    responseCallback: http.expectedStatuses(401)
+  });
   check(unauth, { 'workforce protegido responde 401 sin token': (r) => r.status === 401 });
-
-  sleep(1);
 }
 
 export function handleSummary(data) {
