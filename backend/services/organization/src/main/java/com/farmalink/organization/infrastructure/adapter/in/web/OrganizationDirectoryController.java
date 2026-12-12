@@ -1,5 +1,7 @@
 package com.farmalink.organization.infrastructure.adapter.in.web;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import com.farmalink.organization.infrastructure.adapter.out.persistence.CompanyEntity;
 import com.farmalink.organization.infrastructure.adapter.out.persistence.CompanyRepository;
 import com.farmalink.organization.infrastructure.adapter.out.persistence.PharmacyEntity;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@PreAuthorize("hasAnyRole('ADMIN','COMPANY','PHARMACY')")
 @RequestMapping("/api/v1/organizations")
 @CrossOrigin(origins = {"http://localhost:5173", "http://localhost:3000"})
 public class OrganizationDirectoryController {
