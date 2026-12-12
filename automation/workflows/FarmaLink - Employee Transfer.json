@@ -146,6 +146,27 @@
       ],
       "id": "72e452f1-31cc-42b9-85d4-47f46465e5c1",
       "name": "Final Response"
+<<<<<<< HEAD
+=======
+    },
+    {
+      "parameters": {
+        "method": "=POST",
+        "url": "{{ $env.IDENTITY_SERVICE_URL + '/api/v1/identity/auth/login' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"identifier\": \"{{ $env.FARMALINK_SERVICE_IDENTIFIER }}\",\n  \"password\": \"{{ $env.FARMALINK_SERVICE_PASSWORD }}\",\n  \"useActiveDirectory\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "a46cd4de-b6bf-40d2-b81a-172b074ffc01",
+      "name": "Login Identity"
+>>>>>>> origin/qa
     }
   ],
   "pinData": {},
