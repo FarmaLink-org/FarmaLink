@@ -14,6 +14,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.farmalink.identity.domain.port.out.DirectoryAuthenticationPort;
+import java.util.List;
+import org.mockito.ArgumentMatchers;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -23,6 +26,9 @@ class IdentityAuthServiceTest {
 
     @Mock
     private ActiveDirectoryPort activeDirectoryPort;
+
+    @Mock
+    private DirectoryAuthenticationPort directoryAuthenticationPort;
 
     @Mock
     private UserRepository userRepository;
@@ -121,21 +127,44 @@ class IdentityAuthServiceTest {
 
     @Test
     void shouldValidateAndLogoutSession() {
-        when(userRepository.findByEmailIgnoreCaseOrUsernameIgnoreCase(
-                "person@example.com", "person@example.com"
-        )).thenReturn(Optional.empty());
+        var adResult = mock(DirectoryAuthenticationPort.DirectoryAuthResult.class);
+        when(adResult.mappedRoles()).thenReturn(List.of("PHARMACY"));
+        when(adResult.principalName()).thenReturn("person@example.com");
+        when(adResult.displayName()).thenReturn("Person Example");
 
-        AuthenticatedUser user = service.login(
-                "person@example.com",
-                "password123",
-                true,
-                "PHARMACY"
-        );
+        when(activeDirectoryPort.isDirectoryEnabled()).thenReturn(true);
+        when(activeDirectoryPort.getDirectoryDomain()).thenReturn("corp.farmalink.local");
+        when(directoryAuthenticationPort.authenticate("person@example.com", "password123"))
+                .thenReturn(adResult);
+        when(roleRepository.findByCodeIgnoreCase("PHARMACY"))
+                .thenReturn(Optional.of(mock(RoleEntity.class)));
+        when(userRepository.findByEmailIgnoreCaseOrUsernameIgnoreCase("person@example.com", "person"))
+                .thenReturn(Optional.empty());
+        when(userRepository.existsByUsernameIgnoreCase("person")).thenReturn(false);
+        when(userRepository.save(ArgumentMatchers.any(UserEntity.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
 
+        AuthenticatedUser user = service.login("person@example.com", "password123", true, "PHARMACY");
+
+        assertEquals("PHARMACY", user.role());
+        assertTrue(user.authSource().startsWith("ACTIVE_DIRECTORY"));
         assertTrue(service.validateToken(user.token()).isPresent());
 
         service.logout(user.token());
 
         assertTrue(service.validateToken(user.token()).isEmpty());
     }
+
+    @Test
+    void shouldRejectActiveDirectoryLoginWhenDirectoryIsDisabled() {
+        when(activeDirectoryPort.isDirectoryEnabled()).thenReturn(false);
+
+        assertThrows(
+                SecurityException.class,
+                () -> service.login("person@example.com", "password123", true, "PHARMACY")
+        );
+
+        verifyNoInteractions(directoryAuthenticationPort);
+    }
+
 }
