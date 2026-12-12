@@ -23,7 +23,10 @@
   },
   "homepage": "https://github.com/FarmaLink-org/FarmaLink#readme",
   "devDependencies": {
+<<<<<<< HEAD
     "@capacitor/cli": "^9.1.1",
+=======
+>>>>>>> origin/qa
     "@nx/gradle": "^24.1.1",
     "nx": "^24.1.1"
   }
