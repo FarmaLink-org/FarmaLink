@@ -281,7 +281,7 @@ jobs:
           declare -A ports=( [identity]=8081 [organization]=8082 [workforce]=8083 [consumption]=8084 )
           for s in "${!ports[@]}"; do
             jar=$(ls backend/services/$s/build/libs/*.jar | grep -v -- '-plain.jar' | head -n 1)
-            SERVER_PORT=${ports[$s]} APP_ENV=local nohup java -jar "$jar" > "load-logs/$s.log" 2>&1 &
+            SERVER_PORT=${ports[$s]} APP_ENV=local MANAGEMENT_HEALTH_LDAP_ENABLED=false nohup java -jar "$jar" > "load-logs/$s.log" 2>&1 &
           done
           for s in "${!ports[@]}"; do
             echo "Waiting for $s on ${ports[$s]}..."
