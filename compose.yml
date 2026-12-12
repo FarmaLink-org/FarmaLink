@@ -14,5 +14,39 @@ services:
       - ./backend/database:/seed:ro
       - ./backend/database/docker-init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
 
+  samba-dc:
+    image: instantlinux/samba-dc:latest
+    container_name: farmalink-samba-dc
+    hostname: dc1
+    env_file:
+      - .env
+    environment:
+      REALM: ${AD_DOMAIN:-CORP.FARMALINK.LOCAL}
+      DOMAIN: FARMALINK
+      SAMBA_ADMIN_PASSWORD: ${SAMBA_ADMIN_PASSWORD:?SAMBA_ADMIN_PASSWORD is required}
+      ADMIN_PASSWORD_SECRET: samba_admin_pass
+      DNS_FORWARDER: 8.8.8.8
+      TZ: America/Guayaquil
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /run/secrets
+        printf '%s' "$SAMBA_ADMIN_PASSWORD" > /run/secrets/samba_admin_pass
+        chmod 600 /run/secrets/samba_admin_pass
+        exec /usr/local/bin/entrypoint.sh
+    ports:
+      - "389:389"
+      - "636:636"
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "88:88/tcp"
+      - "88:88/udp"
+      - "1445:445"
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    restart: unless-stopped
+
 volumes:
   pgdata:
