@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,6 +33,7 @@ public class ConsumptionPurchaseController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN','COMPANY','PHARMACY')")
     public ResponseEntity<PurchaseResponse> createPurchase(@Valid @RequestBody CreatePurchaseRequest request) {
         List<RegisterPurchaseItemCommand> itemCommands = request.items().stream()
                 .map(item -> new RegisterPurchaseItemCommand(
@@ -63,6 +65,7 @@ public class ConsumptionPurchaseController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','COMPANY','PHARMACY')")
     public ResponseEntity<PurchaseResponse> getPurchaseById(@PathVariable String id) {
         Purchase purchase = getPurchaseUseCase.getById(id);
         return ResponseEntity.ok(PurchaseResponse.fromDomain(purchase));
