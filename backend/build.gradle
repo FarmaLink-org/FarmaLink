@@ -9,6 +9,7 @@ configure(subprojects.findAll { it.subprojects.isEmpty() }) {
     apply plugin: 'java'
     apply plugin: 'org.springframework.boot'
     apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'jacoco'
 
     group = 'com.farmalink'
     version = '0.1.0-SNAPSHOT'
@@ -23,8 +24,44 @@ configure(subprojects.findAll { it.subprojects.isEmpty() }) {
         mavenCentral()
     }
 
+    // Pruebas unitarias: todo lo que NO sea funcional / de contexto.
     tasks.named('test') {
         useJUnitPlatform()
+        filter {
+            excludeTestsMatching '*FunctionalTest'
+            excludeTestsMatching '*ApplicationTests'
+            failOnNoMatchingTests = false
+        }
+        finalizedBy 'jacocoTestReport'
+    }
+
+    // Pruebas funcionales (API con MockMvc) y de arranque de contexto.
+    tasks.register('functionalTest', Test) {
+        group = 'verification'
+        description = 'Runs functional (*FunctionalTest) and context (*ApplicationTests) tests.'
+        testClassesDirs = sourceSets.test.output.classesDirs
+        classpath = sourceSets.test.runtimeClasspath
+        useJUnitPlatform()
+        filter {
+            includeTestsMatching '*FunctionalTest'
+            includeTestsMatching '*ApplicationTests'
+            failOnNoMatchingTests = false
+        }
+        shouldRunAfter 'test'
+        finalizedBy 'jacocoTestReport'
+    }
+
+    tasks.named('check') {
+        dependsOn 'functionalTest'
+    }
+
+    // Un solo reporte de cobertura con los datos de unit + functional.
+    tasks.named('jacocoTestReport') {
+        executionData.setFrom(fileTree(dir: layout.buildDirectory.dir('jacoco').get().asFile, include: '*.exec'))
+        reports {
+            xml.required = true
+            html.required = true
+        }
     }
 }
 allprojects {
