@@ -46,4 +46,5 @@ app:
     active-directory:
       enabled: ${AD_ENABLED:false}
       domain: ${AD_DOMAIN:corp.farmalink.local}
+      url: ${AD_URL:ldap://localhost:389}
       provider-type: ${AD_PROVIDER_TYPE:LDAP_OIDC}
