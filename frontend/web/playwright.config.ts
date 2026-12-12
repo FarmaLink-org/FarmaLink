@@ -4,7 +4,11 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
-  reporter: 'list',
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: 'playwright-report', open: 'never' }],
+    ['junit', { outputFile: 'reports/e2e-junit.xml' }]
+  ],
 
   use: {
     baseURL: 'http://127.0.0.1:5173',
