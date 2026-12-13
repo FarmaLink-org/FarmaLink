@@ -2,6 +2,7 @@ package com.farmalink.identity.application.service;
 
 import com.farmalink.identity.domain.model.AuthenticatedUser;
 import com.farmalink.identity.domain.port.in.AuthenticateUserUseCase;
+import com.farmalink.identity.domain.port.out.AccessTokenPort;
 import com.farmalink.identity.domain.port.out.ActiveDirectoryPort;
 import com.farmalink.identity.domain.port.out.DirectoryAuthenticationPort;
 import com.farmalink.identity.infrastructure.adapter.out.persistence.RoleEntity;
@@ -33,18 +34,21 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
     private final DirectoryAuthenticationPort directoryAuthenticationPort;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final AccessTokenPort accessTokenPort;
     private final Map<String, AuthenticatedUser> activeSessions = new ConcurrentHashMap<>();
 
     public IdentityAuthService(
             ActiveDirectoryPort activeDirectoryPort,
             DirectoryAuthenticationPort directoryAuthenticationPort,
             UserRepository userRepository,
-            RoleRepository roleRepository
+            RoleRepository roleRepository,
+            AccessTokenPort accessTokenPort
     ) {
         this.activeDirectoryPort = activeDirectoryPort;
         this.directoryAuthenticationPort = directoryAuthenticationPort;
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
+        this.accessTokenPort = accessTokenPort;
     }
 
     @Override
@@ -280,11 +284,20 @@ public class IdentityAuthService implements AuthenticateUserUseCase {
             String tenantId,
             String authSource
     ) {
-        Instant now = Instant.now();
-        Instant exp = now.plus(8, ChronoUnit.HOURS);
-        String payload = username + "|" + role + "|" + tenantId + "|" + UUID.randomUUID();
-        String token = "fl_tok_" + Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(payload.getBytes(StandardCharsets.UTF_8));
+        String token;
+        Instant exp;
+        if (accessTokenPort != null) {
+            // El token del login es un JWT firmado (RS256): los demás servicios lo validan con el JWKS de Identity.
+            AccessTokenPort.IssuedAccessToken issued = accessTokenPort.issue(username, List.of(role), tenantId);
+            token = issued.value();
+            exp = issued.expiresAt();
+        } else {
+            Instant now = Instant.now();
+            exp = now.plus(8, ChronoUnit.HOURS);
+            String payload = username + "|" + role + "|" + tenantId + "|" + UUID.randomUUID();
+            token = "fl_tok_" + Base64.getUrlEncoder().withoutPadding()
+                    .encodeToString(payload.getBytes(StandardCharsets.UTF_8));
+        }
 
         AuthenticatedUser user = new AuthenticatedUser(
                 token,

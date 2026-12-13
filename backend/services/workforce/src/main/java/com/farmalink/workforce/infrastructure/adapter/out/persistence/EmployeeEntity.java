@@ -19,7 +19,7 @@ public class EmployeeEntity {
     @Column(name = "id", length = 20, nullable = false)
     private String id;
 
-    @Column(name = "company_id", length = 20, nullable = false)
+    @Column(name = "company_id", length = 36, nullable = false)
     private String companyId;
 
     @Column(name = "name", length = 140, nullable = false)

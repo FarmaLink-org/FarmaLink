@@ -2,7 +2,7 @@
 -- Empleados y cupos. company_id referencia lógicamente a farmalink_agreement.company (SIN FK entre bases).
 CREATE TABLE IF NOT EXISTS employee (
   id             VARCHAR(20) PRIMARY KEY,
-  company_id     VARCHAR(20) NOT NULL,
+  company_id     VARCHAR(36) NOT NULL,   -- UUID de Organization (tenantId del JWT) o código demo
   name           VARCHAR(140) NOT NULL,
   department     VARCHAR(80)  NOT NULL,
   position       VARCHAR(100),
