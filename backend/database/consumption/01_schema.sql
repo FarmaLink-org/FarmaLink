@@ -21,6 +21,15 @@ CREATE TABLE IF NOT EXISTS consumption_item (
   qty            INTEGER NOT NULL CHECK (qty > 0),
   unit_price     NUMERIC(10,2) NOT NULL
 );
+CREATE TABLE IF NOT EXISTS outbox_event (
+  id           VARCHAR(36) PRIMARY KEY,
+  aggregate_id VARCHAR(20) NOT NULL,
+  type         VARCHAR(80) NOT NULL,
+  payload      TEXT NOT NULL,
+  created_at   TIMESTAMPTZ NOT NULL,
+  processed_at TIMESTAMPTZ
+);
 CREATE INDEX IF NOT EXISTS ix_cons_company_period ON consumption(company_id, period);
 CREATE INDEX IF NOT EXISTS ix_cons_pharmacy_period ON consumption(pharmacy_id, period);
 CREATE INDEX IF NOT EXISTS ix_cons_employee ON consumption(employee_id, period);
+CREATE INDEX IF NOT EXISTS ix_outbox_pending ON outbox_event(created_at) WHERE processed_at IS NULL;
