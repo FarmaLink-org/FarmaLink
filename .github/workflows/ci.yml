@@ -218,7 +218,8 @@ jobs:
   load-test:
     name: Load Test (k6)
     # Igual que E2E: PRs hacia qa/main, push a dev y ejecución manual.
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (github.base_ref == 'qa' || github.base_ref == 'main'))    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (github.base_ref == 'qa' || github.base_ref == 'main'))    
+    runs-on: ubuntu-latest
     services:
       postgres:
         image: postgres:16
@@ -340,7 +341,8 @@ jobs:
 
   frontend-e2e:
     name: Frontend - Playwright E2E
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (github.base_ref == 'qa' || github.base_ref == 'main'))    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (github.base_ref == 'qa' || github.base_ref == 'main'))    
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend/web
