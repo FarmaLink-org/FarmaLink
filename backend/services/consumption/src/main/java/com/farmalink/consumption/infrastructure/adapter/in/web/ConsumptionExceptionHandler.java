@@ -1,6 +1,7 @@
 package com.farmalink.consumption.infrastructure.adapter.in.web;
 
 import com.farmalink.consumption.application.service.DuplicatePurchaseException;
+import com.farmalink.consumption.application.service.OrganizationUnavailableException;
 import com.farmalink.consumption.application.service.PurchaseNotFoundException;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,12 @@ public class ConsumptionExceptionHandler {
     public ResponseEntity<ErrorResponse> handleConflict(DuplicatePurchaseException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse("DUPLICATE_PURCHASE", ex.getMessage(), Instant.now()));
+    }
+
+    @ExceptionHandler(OrganizationUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleOrganizationUnavailable(OrganizationUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(new ErrorResponse("ORGANIZATION_UNAVAILABLE", ex.getMessage(), Instant.now()));
     }
 
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class, MethodArgumentNotValidException.class})

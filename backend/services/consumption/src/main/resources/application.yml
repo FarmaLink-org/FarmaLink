@@ -35,12 +35,31 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,circuitbreakers
   endpoint:
     health:
       show-details: when-authorized
       probes:
         enabled: true
+  health:
+    circuitbreakers:
+      enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      organization:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+  retry:
+    instances:
+      organization:
+        maxAttempts: 3
+        waitDuration: 2s
+        exponentialBackoffMultiplier: 2
 
 app:
   service:
@@ -49,6 +68,9 @@ app:
     environment: ${APP_ENV:local}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  services:
+    organization:
+      url: ${ORGANIZATION_SERVICE_URL:http://localhost:8082}
   messaging:
     exchange: ${RABBITMQ_CONSUMPTION_EXCHANGE:farmalink.consumption}
     quota-reserved-queue: ${RABBITMQ_QUOTA_RESERVED_QUEUE:consumption.quota.reserved.q}
