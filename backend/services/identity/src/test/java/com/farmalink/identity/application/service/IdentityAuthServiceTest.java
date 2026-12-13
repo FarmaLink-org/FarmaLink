@@ -2,6 +2,7 @@
 package com.farmalink.identity.application.service;
 
 import com.farmalink.identity.domain.model.AuthenticatedUser;
+import com.farmalink.identity.domain.port.out.AccessTokenPort;
 import com.farmalink.identity.domain.port.out.ActiveDirectoryPort;
 import com.farmalink.identity.infrastructure.adapter.out.persistence.RoleEntity;
 import com.farmalink.identity.infrastructure.adapter.out.persistence.RoleRepository;
@@ -165,6 +166,33 @@ class IdentityAuthServiceTest {
         );
 
         verifyNoInteractions(directoryAuthenticationPort);
+    }
+
+    @Test
+    void shouldIssueSignedAccessTokenWhenAccessTokenPortIsConfigured() {
+        AccessTokenPort accessTokenPort = mock(AccessTokenPort.class);
+        java.time.Instant expiresAt = java.time.Instant.now().plusSeconds(900);
+        when(accessTokenPort.issue(eq("person@example.com"), eq(List.of("COMPANY")), anyString()))
+                .thenReturn(new AccessTokenPort.IssuedAccessToken("signed.jwt.token", expiresAt));
+        when(userRepository.existsByEmailIgnoreCase("person@example.com")).thenReturn(false);
+        when(roleRepository.findByCodeIgnoreCase("COMPANY")).thenReturn(Optional.of(mock(RoleEntity.class)));
+
+        IdentityAuthService withJwt = new IdentityAuthService(
+                activeDirectoryPort,
+                directoryAuthenticationPort,
+                userRepository,
+                roleRepository,
+                accessTokenPort
+        );
+
+        AuthenticatedUser user = withJwt.register(
+                "Person Example", "person@example.com", "password123", "COMPANY", "Example Corp"
+        );
+
+        assertEquals("signed.jwt.token", user.token());
+        assertEquals(expiresAt, user.expiresAt());
+        assertEquals("COMPANY", user.role());
+        assertTrue(withJwt.validateToken("Bearer signed.jwt.token").isPresent());
     }
 
 }

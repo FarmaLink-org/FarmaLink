@@ -1,8 +1,8 @@
 -- Base de datos: farmalink_consumption (microservicio consumption)
 CREATE TABLE IF NOT EXISTS consumption (
   id            VARCHAR(20) PRIMARY KEY,
-  company_id    VARCHAR(20) NOT NULL,
-  pharmacy_id   VARCHAR(20) NOT NULL,
+  company_id    VARCHAR(36) NOT NULL,   -- UUID de Organization (tenantId del JWT) o código demo
+  pharmacy_id   VARCHAR(36) NOT NULL,   -- UUID de Organization (tenantId del JWT) o código demo
   branch_id     VARCHAR(20) NOT NULL,
   employee_id   VARCHAR(20) NOT NULL,
   total         NUMERIC(10,2) NOT NULL CHECK (total > 0),
