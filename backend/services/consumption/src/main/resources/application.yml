@@ -75,4 +75,5 @@ app:
     exchange: ${RABBITMQ_CONSUMPTION_EXCHANGE:farmalink.consumption}
     quota-reserved-queue: ${RABBITMQ_QUOTA_RESERVED_QUEUE:consumption.quota.reserved.q}
     quota-rejected-queue: ${RABBITMQ_QUOTA_REJECTED_QUEUE:consumption.quota.rejected.q}
+    consumption-confirmed-queue: ${RABBITMQ_CONSUMPTION_CONFIRMED_QUEUE:consumption.confirmed.summary.q}
     dlq-routing-key: ${RABBITMQ_SAGA_DLQ_ROUTING_KEY:consumption.saga.dlq}
