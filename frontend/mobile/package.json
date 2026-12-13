@@ -4,12 +4,13 @@
   "version": "0.1.0",
   "description": "FarmaLink móvil (Capacitor) - reutiliza ../web",
   "scripts": {
-    "build:web": "npm --prefix ../web run build",
+    "build:web": "npm run check:api && npm --prefix ../web run build",
     "sync": "npm run build:web && cap sync",
     "android": "npm run sync && cap open android",
     "android:run": "npm run sync && cap run android",
     "ios": "npm run sync && cap open ios",
-    "doctor": "cap doctor"
+    "doctor": "cap doctor",
+    "check:api": "node ../scripts/check-api-url.cjs mobile"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
