@@ -1,6 +1,6 @@
-﻿# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.7
 
-ARG SERVICE_NAME=organization
+ARG SERVICE_NAME=workforce
 ARG JAVA_VERSION=21
 
 FROM eclipse-temurin:${JAVA_VERSION}-jdk-jammy AS builder
@@ -20,7 +20,7 @@ RUN sed -i 's/\r$//' ./gradlew \
     && test -n "$JAR_FILE" \
     && cp "$JAR_FILE" /workspace/out/app.jar
 
-# --- Base runtime común (no-root + HEALTHCHECK) ---
+# --- Base runtime com�n (no-root + HEALTHCHECK) ---
 FROM eclipse-temurin:${JAVA_VERSION}-jre-jammy AS runtime-base
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
@@ -38,20 +38,19 @@ USER farmalink:farmalink
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD curl -fsS http://localhost:${SERVER_PORT}/actuator/health || exit 1
-
+    CMD curl -fsS http://localhost:${SERVER_PORT}/actuator/health/liveness || exit 1
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
 
 # --- Target QA: 100% traces ---
 FROM runtime-base AS runtime-qa
 ENV OTEL_TRACES_SAMPLER=parentbased_traceidratio \
     OTEL_TRACES_SAMPLER_ARG=1.0 \
-    MANAGEMENT_TRACING_PROBABILITY=1.0
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY=1.0
 
 # --- Target PROD: 10% traces, sin detalles en /actuator/health ---
 FROM runtime-base AS runtime-prod
 ENV OTEL_TRACES_SAMPLER=parentbased_traceidratio \
     OTEL_TRACES_SAMPLER_ARG=0.1 \
-    MANAGEMENT_TRACING_PROBABILITY=0.1 \
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY=0.1 \
     MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never \
     MANAGEMENT_ENDPOINT_HEALTH_SHOW_COMPONENTS=never

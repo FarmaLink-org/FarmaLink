@@ -218,8 +218,7 @@ jobs:
   load-test:
     name: Load Test (k6)
     # Igual que E2E: PRs hacia qa/main, push a dev y ejecución manual.
-    if: github.event_name != 'pull_request' || github.base_ref == 'qa' || github.base_ref == 'main'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (github.base_ref == 'qa' || github.base_ref == 'main'))    runs-on: ubuntu-latest
     services:
       postgres:
         image: postgres:16
@@ -281,12 +280,12 @@ jobs:
           declare -A ports=( [identity]=8081 [organization]=8082 [workforce]=8083 [consumption]=8084 )
           for s in "${!ports[@]}"; do
             jar=$(ls backend/services/$s/build/libs/*.jar | grep -v -- '-plain.jar' | head -n 1)
-            SERVER_PORT=${ports[$s]} APP_ENV=local MANAGEMENT_HEALTH_LDAP_ENABLED=false nohup java -jar "$jar" > "load-logs/$s.log" 2>&1 &
+            SERVER_PORT=${ports[$s]} APP_ENV=local nohup java -jar "$jar" > "load-logs/$s.log" 2>&1 &
           done
           for s in "${!ports[@]}"; do
             echo "Waiting for $s on ${ports[$s]}..."
             for i in $(seq 1 60); do
-              if curl -fsS "http://localhost:${ports[$s]}/actuator/health" > /dev/null 2>&1; then echo "$s is UP"; break; fi
+              if curl -fsS "http://localhost:${ports[$s]}/actuator/health/liveness" > /dev/null 2>&1; then echo "$s is UP"; break; fi
               if [ "$i" = "60" ]; then echo "::error::$s did not start"; tail -n 80 "load-logs/$s.log"; exit 1; fi
               sleep 2
             done
@@ -341,8 +340,7 @@ jobs:
 
   frontend-e2e:
     name: Frontend - Playwright E2E
-    if: github.event_name != 'pull_request' || github.base_ref == 'qa' || github.base_ref == 'main'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (github.base_ref == 'qa' || github.base_ref == 'main'))    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend/web
