@@ -34,6 +34,9 @@ public class EmployeeEntity {
     @Column(name = "quota", precision = 10, scale = 2, nullable = false)
     private BigDecimal quota;
 
+    @Column(name = "reserved_quota", precision = 10, scale = 2, nullable = false)
+    private BigDecimal reservedQuota;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 24, nullable = false)
     private EmployeeStatus status;
@@ -51,6 +54,7 @@ public class EmployeeEntity {
             String department,
             String position,
             BigDecimal quota,
+            BigDecimal reservedQuota,
             EmployeeStatus status,
             LocalDate offboardedAt
     ) {
@@ -60,6 +64,7 @@ public class EmployeeEntity {
         this.department = department;
         this.position = position;
         this.quota = quota;
+        this.reservedQuota = reservedQuota != null ? reservedQuota : BigDecimal.ZERO;
         this.status = status;
         this.offboardedAt = offboardedAt;
     }
@@ -72,6 +77,7 @@ public class EmployeeEntity {
                 employee.getDepartment(),
                 employee.getPosition(),
                 employee.getQuota(),
+                employee.getReservedQuota(),
                 employee.getStatus(),
                 employee.getOffboardedAt()
         );
@@ -85,6 +91,7 @@ public class EmployeeEntity {
                 this.department,
                 this.position,
                 this.quota,
+                this.reservedQuota,
                 this.status,
                 this.offboardedAt
         );
