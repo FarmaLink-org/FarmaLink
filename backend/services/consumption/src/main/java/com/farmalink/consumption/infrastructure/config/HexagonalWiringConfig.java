@@ -2,15 +2,21 @@ package com.farmalink.consumption.infrastructure.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.farmalink.consumption.application.service.ConsumptionPurchaseService;
+import com.farmalink.consumption.application.service.ConsumptionSagaOutcomeService;
+import com.farmalink.consumption.domain.port.in.HandleQuotaSagaOutcomeUseCase;
 import com.farmalink.consumption.domain.port.out.OutboxEventPublisherPort;
 import com.farmalink.consumption.domain.port.out.OutboxEventRepositoryPort;
+import com.farmalink.consumption.domain.port.out.ProcessedMessageRepositoryPort;
 import com.farmalink.consumption.domain.port.out.PurchaseRepositoryPort;
+import com.farmalink.consumption.infrastructure.adapter.in.messaging.QuotaSagaOutcomeListener;
 import com.farmalink.consumption.infrastructure.adapter.out.messaging.OutboxMessageRelayer;
 import com.farmalink.consumption.infrastructure.adapter.out.messaging.RabbitOutboxEventPublisher;
 import com.farmalink.consumption.infrastructure.adapter.out.persistence.OutboxEventPersistenceAdapter;
+import com.farmalink.consumption.infrastructure.adapter.out.persistence.ProcessedMessagePersistenceAdapter;
 import com.farmalink.consumption.infrastructure.adapter.out.persistence.PurchasePersistenceAdapter;
 import com.farmalink.consumption.infrastructure.adapter.out.persistence.SpringDataConsumptionRepository;
 import com.farmalink.consumption.infrastructure.adapter.out.persistence.SpringDataOutboxEventRepository;
+import com.farmalink.consumption.infrastructure.adapter.out.persistence.SpringDataProcessedMessageRepository;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -32,6 +38,13 @@ public class HexagonalWiringConfig {
     }
 
     @Bean
+    public ProcessedMessageRepositoryPort processedMessageRepositoryPort(
+            SpringDataProcessedMessageRepository repository
+    ) {
+        return new ProcessedMessagePersistenceAdapter(repository);
+    }
+
+    @Bean
     public OutboxEventRepositoryPort outboxEventRepositoryPort(SpringDataOutboxEventRepository repository) {
         return new OutboxEventPersistenceAdapter(repository);
     }
@@ -43,6 +56,29 @@ public class HexagonalWiringConfig {
             ObjectMapper objectMapper
     ) {
         return new ConsumptionPurchaseService(purchaseRepositoryPort, outboxEventRepositoryPort, objectMapper);
+    }
+
+    @Bean
+    public HandleQuotaSagaOutcomeUseCase handleQuotaSagaOutcomeUseCase(
+            PurchaseRepositoryPort purchaseRepositoryPort,
+            ProcessedMessageRepositoryPort processedMessageRepositoryPort,
+            OutboxEventRepositoryPort outboxEventRepositoryPort,
+            ObjectMapper objectMapper
+    ) {
+        return new ConsumptionSagaOutcomeService(
+                purchaseRepositoryPort,
+                processedMessageRepositoryPort,
+                outboxEventRepositoryPort,
+                objectMapper
+        );
+    }
+
+    @Bean
+    public QuotaSagaOutcomeListener quotaSagaOutcomeListener(
+            HandleQuotaSagaOutcomeUseCase handleQuotaSagaOutcomeUseCase,
+            ObjectMapper objectMapper
+    ) {
+        return new QuotaSagaOutcomeListener(handleQuotaSagaOutcomeUseCase, objectMapper);
     }
 
     @Bean
