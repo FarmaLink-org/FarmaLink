@@ -11,8 +11,8 @@ import java.util.List;
 
 public record CreatePurchaseRequest(
         @Size(max = 20) String id,
-        @NotBlank @Size(max = 20) String companyId,
-        @NotBlank @Size(max = 20) String pharmacyId,
+        @NotBlank @Size(max = 36) String companyId,
+        @NotBlank @Size(max = 36) String pharmacyId,
         @NotBlank @Size(max = 20) String branchId,
         @NotBlank @Size(max = 20) String employeeId,
         @DecimalMin(value = "0.01", inclusive = true) BigDecimal total,

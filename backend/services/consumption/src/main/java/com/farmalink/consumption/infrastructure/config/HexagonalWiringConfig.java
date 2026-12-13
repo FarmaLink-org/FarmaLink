@@ -20,6 +20,7 @@ import com.farmalink.consumption.domain.port.out.ProcessedMessageRepositoryPort;
 import com.farmalink.consumption.domain.port.out.PurchaseRepositoryPort;
 import com.farmalink.consumption.infrastructure.adapter.in.messaging.ConsumptionConfirmedSummaryListener;
 import com.farmalink.consumption.infrastructure.adapter.in.messaging.QuotaSagaOutcomeListener;
+import com.farmalink.consumption.infrastructure.adapter.out.client.ForwardAuthorizationInterceptor;
 import com.farmalink.consumption.infrastructure.adapter.out.client.OrganizationPharmacyClientAdapter;
 import com.farmalink.consumption.infrastructure.adapter.out.messaging.OutboxMessageRelayer;
 import com.farmalink.consumption.infrastructure.adapter.out.messaging.RabbitOutboxEventPublisher;
@@ -76,7 +77,10 @@ public class HexagonalWiringConfig {
             RestClient.Builder restClientBuilder,
             @Value("${app.services.organization.url:http://localhost:8082}") String organizationBaseUrl
     ) {
-        RestClient client = restClientBuilder.baseUrl(organizationBaseUrl).build();
+        RestClient client = restClientBuilder
+                .baseUrl(organizationBaseUrl)
+                .requestInterceptor(new ForwardAuthorizationInterceptor())
+                .build();
         return new OrganizationPharmacyClientAdapter(client);
     }
 
