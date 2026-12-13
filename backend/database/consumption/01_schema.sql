@@ -34,7 +34,16 @@ CREATE TABLE IF NOT EXISTS outbox_event (
   created_at   TIMESTAMPTZ NOT NULL,
   processed_at TIMESTAMPTZ
 );
+CREATE TABLE IF NOT EXISTS consumption_summary (
+  id              BIGSERIAL PRIMARY KEY,
+  employee_id     VARCHAR(20) NOT NULL,
+  period          CHAR(7) NOT NULL,
+  confirmed_total NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+  updated_at      TIMESTAMPTZ NOT NULL,
+  CONSTRAINT uq_consumption_summary_employee_period UNIQUE (employee_id, period)
+);
 CREATE INDEX IF NOT EXISTS ix_cons_company_period ON consumption(company_id, period);
 CREATE INDEX IF NOT EXISTS ix_cons_pharmacy_period ON consumption(pharmacy_id, period);
 CREATE INDEX IF NOT EXISTS ix_cons_employee ON consumption(employee_id, period);
 CREATE INDEX IF NOT EXISTS ix_outbox_pending ON outbox_event(created_at) WHERE processed_at IS NULL;
+CREATE INDEX IF NOT EXISTS ix_cons_summary_employee_period ON consumption_summary(employee_id, period);
