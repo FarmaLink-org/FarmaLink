@@ -26,8 +26,8 @@ export interface ModuleMeta {
 
 export const MODULES: ModuleMeta[] = [
   { id: 'dashboard', path: '/dashboard', label: 'Dashboard', title: 'Dashboard', description: 'Key indicators for your operation.', group: 'Overview', source: 'mixed' },
-  { id: 'consumption', path: '/consumption', label: 'Consumption & Reconciliation', title: 'Consumption & Reconciliation', description: 'Record purchases and reconcile monthly payroll deductions.', group: 'Operations', source: 'mock' },
-  { id: 'employees-quota', path: '/employees', label: 'Employees & Benefits', title: 'Employees & Benefits', description: 'Manage employee benefits, offboarding and outstanding balances.', group: 'Operations', source: 'mock' },
+  { id: 'consumption', path: '/consumption', label: 'Consumption & Reconciliation', title: 'Consumption & Reconciliation', description: 'Record purchases and reconcile monthly payroll deductions.', group: 'Operations', source: 'mixed' },
+  { id: 'employees-quota', path: '/employees', label: 'Employees & Benefits', title: 'Employees & Benefits', description: 'Manage employee benefits, offboarding and outstanding balances.', group: 'Operations', source: 'real' },
   { id: 'catalog', path: '/catalog', label: 'Catalog & Inventory', title: 'Catalog & Inventory', description: 'Manage pharmaceutical products available under active agreements.', group: 'Operations', source: 'mock' },
   { id: 'campaigns', path: '/campaigns', label: 'Campaigns', title: 'Campaigns', description: 'Create, approve, track and close campaigns.', group: 'Operations', source: 'mock' },
   { id: 'agreements', path: '/agreements', label: 'Agreements & Branches', title: 'Agreements & Branches', description: 'Manage agreements, benefit limits and enabled branches.', group: 'Administration', source: 'mock' },
