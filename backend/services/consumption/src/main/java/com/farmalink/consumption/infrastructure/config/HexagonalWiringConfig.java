@@ -5,11 +5,13 @@ import com.farmalink.consumption.application.command.RecordConfirmedConsumptionC
 import com.farmalink.consumption.application.command.RegisterPurchaseCommandHandler;
 import com.farmalink.consumption.application.query.GetConsumptionSummaryQueryService;
 import com.farmalink.consumption.application.query.GetPurchaseByIdQueryService;
+import com.farmalink.consumption.application.query.ListPurchasesQueryService;
 import com.farmalink.consumption.application.service.ConsumptionPurchaseService;
 import com.farmalink.consumption.application.service.ConsumptionSagaOutcomeService;
 import com.farmalink.consumption.domain.port.in.GetConsumptionSummaryUseCase;
 import com.farmalink.consumption.domain.port.in.GetPurchaseUseCase;
 import com.farmalink.consumption.domain.port.in.HandleQuotaSagaOutcomeUseCase;
+import com.farmalink.consumption.domain.port.in.ListPurchasesUseCase;
 import com.farmalink.consumption.domain.port.in.RecordConfirmedConsumptionUseCase;
 import com.farmalink.consumption.domain.port.in.RegisterPurchaseUseCase;
 import com.farmalink.consumption.domain.port.out.ConsumptionSummaryRepositoryPort;
@@ -107,6 +109,11 @@ public class HexagonalWiringConfig {
     @Bean
     public GetPurchaseUseCase getPurchaseUseCase(ConsumptionPurchaseService consumptionPurchaseService) {
         return new GetPurchaseByIdQueryService(consumptionPurchaseService);
+    }
+
+    @Bean
+    public ListPurchasesUseCase listPurchasesUseCase(PurchaseRepositoryPort purchaseRepositoryPort) {
+        return new ListPurchasesQueryService(purchaseRepositoryPort);
     }
 
     @Bean
