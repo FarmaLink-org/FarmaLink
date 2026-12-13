@@ -10,6 +10,7 @@ import com.farmalink.consumption.domain.port.in.GetPurchaseUseCase;
 import com.farmalink.consumption.domain.port.in.RegisterPurchaseCommand;
 import com.farmalink.consumption.domain.port.in.RegisterPurchaseUseCase;
 import com.farmalink.consumption.domain.port.out.OutboxEventRepositoryPort;
+import com.farmalink.consumption.domain.port.out.PharmacyVerificationPort;
 import com.farmalink.consumption.domain.port.out.PurchaseRepositoryPort;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -26,10 +27,11 @@ public class ConsumptionPurchaseService implements RegisterPurchaseUseCase, GetP
 
     private final PurchaseRepositoryPort purchaseRepositoryPort;
     private final OutboxEventRepositoryPort outboxEventRepositoryPort;
+    private final PharmacyVerificationPort pharmacyVerificationPort;
     private final ObjectMapper objectMapper;
 
     public ConsumptionPurchaseService(PurchaseRepositoryPort purchaseRepositoryPort) {
-        this(purchaseRepositoryPort, null, new ObjectMapper().findAndRegisterModules());
+        this(purchaseRepositoryPort, null, null, new ObjectMapper().findAndRegisterModules());
     }
 
     public ConsumptionPurchaseService(
@@ -37,11 +39,21 @@ public class ConsumptionPurchaseService implements RegisterPurchaseUseCase, GetP
             OutboxEventRepositoryPort outboxEventRepositoryPort,
             ObjectMapper objectMapper
     ) {
+        this(purchaseRepositoryPort, outboxEventRepositoryPort, null, objectMapper);
+    }
+
+    public ConsumptionPurchaseService(
+            PurchaseRepositoryPort purchaseRepositoryPort,
+            OutboxEventRepositoryPort outboxEventRepositoryPort,
+            PharmacyVerificationPort pharmacyVerificationPort,
+            ObjectMapper objectMapper
+    ) {
         this.purchaseRepositoryPort = Objects.requireNonNull(
                 purchaseRepositoryPort,
                 "purchaseRepositoryPort is required"
         );
         this.outboxEventRepositoryPort = outboxEventRepositoryPort;
+        this.pharmacyVerificationPort = pharmacyVerificationPort;
         this.objectMapper = Objects.requireNonNullElseGet(
                 objectMapper,
                 () -> new ObjectMapper().findAndRegisterModules()
@@ -55,6 +67,10 @@ public class ConsumptionPurchaseService implements RegisterPurchaseUseCase, GetP
         String normalizedId = command.id() != null ? command.id().trim() : null;
         if (normalizedId != null && !normalizedId.isEmpty() && purchaseRepositoryPort.existsById(normalizedId)) {
             throw new DuplicatePurchaseException(normalizedId);
+        }
+
+        if (pharmacyVerificationPort != null) {
+            pharmacyVerificationPort.verifyPharmacyExists(command.pharmacyId());
         }
 
         List<PurchaseItem> items = command.items() == null
