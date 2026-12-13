@@ -22,6 +22,9 @@ spring:
     port: ${RABBITMQ_AMQP_PORT:5672}
     username: ${RABBITMQ_USER:farmalink}
     password: ${RABBITMQ_PASS:farmalink}
+    listener:
+      simple:
+        auto-startup: ${RABBITMQ_LISTENER_AUTO_STARTUP:false}
   security:
     oauth2:
       resourceserver:
@@ -48,3 +51,6 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
   messaging:
     exchange: ${RABBITMQ_CONSUMPTION_EXCHANGE:farmalink.consumption}
+    quota-reserved-queue: ${RABBITMQ_QUOTA_RESERVED_QUEUE:consumption.quota.reserved.q}
+    quota-rejected-queue: ${RABBITMQ_QUOTA_REJECTED_QUEUE:consumption.quota.rejected.q}
+    dlq-routing-key: ${RABBITMQ_SAGA_DLQ_ROUTING_KEY:consumption.saga.dlq}

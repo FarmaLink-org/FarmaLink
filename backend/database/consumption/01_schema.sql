@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS consumption (
   total         NUMERIC(10,2) NOT NULL CHECK (total > 0),
   occurred_at   TIMESTAMPTZ NOT NULL,
   period        CHAR(7) NOT NULL,              -- YYYY-MM
-  status        VARCHAR(10) NOT NULL CHECK (status IN ('VALIDATED','VOIDED')),
+  status        VARCHAR(16) NOT NULL CHECK (status IN ('PENDING','CONFIRMED','REJECTED','VALIDATED','VOIDED')),
   registered_by VARCHAR(120),
   void_reason   TEXT
 );
@@ -20,6 +20,11 @@ CREATE TABLE IF NOT EXISTS consumption_item (
   category       VARCHAR(60) NOT NULL,
   qty            INTEGER NOT NULL CHECK (qty > 0),
   unit_price     NUMERIC(10,2) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS processed_message (
+  message_id   VARCHAR(64) PRIMARY KEY,
+  event_type   VARCHAR(80) NOT NULL,
+  processed_at TIMESTAMPTZ NOT NULL
 );
 CREATE TABLE IF NOT EXISTS outbox_event (
   id           VARCHAR(36) PRIMARY KEY,
