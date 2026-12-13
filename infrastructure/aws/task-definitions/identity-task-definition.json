@@ -30,7 +30,7 @@
       "healthCheck": {
         "command": [
           "CMD-SHELL",
-          "curl -fsS http://localhost:8081/actuator/health || exit 1"
+          "curl -fsS http://localhost:8081/actuator/health/liveness || exit 1"
         ],
         "interval": 30,
         "timeout": 5,
