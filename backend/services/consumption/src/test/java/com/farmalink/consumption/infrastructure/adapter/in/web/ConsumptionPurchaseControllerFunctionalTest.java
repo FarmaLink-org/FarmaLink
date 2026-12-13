@@ -2,9 +2,11 @@ package com.farmalink.consumption.infrastructure.adapter.in.web;
 
 import com.farmalink.consumption.application.service.DuplicatePurchaseException;
 import com.farmalink.consumption.application.service.PurchaseNotFoundException;
+import com.farmalink.consumption.domain.model.ConsumptionSummary;
 import com.farmalink.consumption.domain.model.Purchase;
 import com.farmalink.consumption.domain.model.PurchaseItem;
 import com.farmalink.consumption.domain.model.PurchaseStatus;
+import com.farmalink.consumption.domain.port.in.GetConsumptionSummaryUseCase;
 import com.farmalink.consumption.domain.port.in.GetPurchaseUseCase;
 import com.farmalink.consumption.domain.port.in.RegisterPurchaseUseCase;
 import java.math.BigDecimal;
@@ -38,6 +40,9 @@ class ConsumptionPurchaseControllerFunctionalTest {
 
     @MockBean
     private GetPurchaseUseCase getPurchaseUseCase;
+
+    @MockBean
+    private GetConsumptionSummaryUseCase getConsumptionSummaryUseCase;
 
     @Test
     void shouldCreatePurchaseAndReturnCreated() throws Exception {
@@ -108,6 +113,26 @@ class ConsumptionPurchaseControllerFunctionalTest {
         mockMvc.perform(get("/api/v1/consumption/purchases/PUR-100"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("PUR-100"));
+    }
+
+    @Test
+    void shouldReturnPurchaseSummaryFromReadModel() throws Exception {
+        ConsumptionSummary summary = new ConsumptionSummary(
+                1L,
+                "EMP-01",
+                "2026-12",
+                new BigDecimal("42.50"),
+                Instant.parse("2026-12-12T12:00:00Z")
+        );
+        when(getConsumptionSummaryUseCase.getSummary("EMP-01", "2026-12")).thenReturn(List.of(summary));
+
+        mockMvc.perform(get("/api/v1/consumption/purchases/summary")
+                        .param("employeeId", "EMP-01")
+                        .param("period", "2026-12"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].employeeId").value("EMP-01"))
+                .andExpect(jsonPath("$[0].period").value("2026-12"))
+                .andExpect(jsonPath("$[0].confirmedTotal").value(42.50));
     }
 
     @Test
