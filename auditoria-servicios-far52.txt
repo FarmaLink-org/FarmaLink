@@ -1,0 +1,699 @@
+﻿
+========== backend\services\consumption\Dockerfile ==========
+# syntax=docker/dockerfile:1.7
+
+ARG SERVICE_NAME=consumption
+ARG JAVA_VERSION=21
+
+FROM eclipse-temurin:${JAVA_VERSION}-jdk-jammy AS builder
+ARG SERVICE_NAME
+WORKDIR /workspace
+
+COPY gradlew gradlew.bat settings.gradle build.gradle ./
+COPY gradle ./gradle
+COPY services/${SERVICE_NAME}/build.gradle ./services/${SERVICE_NAME}/build.gradle
+COPY services/${SERVICE_NAME}/src ./services/${SERVICE_NAME}/src
+
+RUN sed -i 's/\r$//' ./gradlew \
+    && chmod +x ./gradlew \
+    && ./gradlew :services:${SERVICE_NAME}:bootJar -x test --no-daemon \
+    && mkdir -p /workspace/out \
+    && JAR_FILE=$(find /workspace/services/${SERVICE_NAME}/build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-plain.jar' | head -n 1) \
+    && test -n "$JAR_FILE" \
+    && cp "$JAR_FILE" /workspace/out/app.jar
+
+# --- Base runtime común (no-root + HEALTHCHECK) ---
+FROM eclipse-temurin:${JAVA_VERSION}-jre-jammy AS runtime-base
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 farmalink \
+    && useradd --system --uid 10001 --gid 10001 --shell /usr/sbin/nologin farmalink
+
+WORKDIR /app
+COPY --from=builder --chown=farmalink:farmalink /workspace/out/app.jar /app/app.jar
+
+ENV SERVER_PORT=8080 \
+    JAVA_OPTS=""
+
+USER farmalink:farmalink
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl -fsS http://localhost:${SERVER_PORT}/actuator/health/liveness || exit 1
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
+
+# --- Target QA: 100% traces ---
+FROM runtime-base AS runtime-qa
+ENV OTEL_TRACES_SAMPLER=parentbased_traceidratio \
+    OTEL_TRACES_SAMPLER_ARG=1.0 \
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY=1.0
+
+# --- Target PROD: 10% traces, sin detalles en /actuator/health ---
+FROM runtime-base AS runtime-prod
+ENV OTEL_TRACES_SAMPLER=parentbased_traceidratio \
+    OTEL_TRACES_SAMPLER_ARG=0.1 \
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY=0.1 \
+    MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never \
+    MANAGEMENT_ENDPOINT_HEALTH_SHOW_COMPONENTS=never
+
+========== backend\services\consumption\build\resources\main\application.yml ==========
+server:
+  port: ${SERVER_PORT:8084}
+
+spring:
+  application:
+    name: consumption-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/farmalink_consumption}
+    username: ${SPRING_DATASOURCE_USERNAME:farmalink}
+    password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: public
+        format_sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_AMQP_PORT:5672}
+    username: ${RABBITMQ_USER:farmalink}
+    password: ${RABBITMQ_PASS:farmalink}
+    listener:
+      simple:
+        auto-startup: ${RABBITMQ_LISTENER_AUTO_STARTUP:false}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,circuitbreakers
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  health:
+    circuitbreakers:
+      enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      organization:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+  retry:
+    instances:
+      organization:
+        maxAttempts: 3
+        waitDuration: 2s
+        exponentialBackoffMultiplier: 2
+
+app:
+  service:
+    name: ${SPRING_APPLICATION_NAME:consumption-service}
+    version: ${APP_VERSION:0.1.0-SNAPSHOT}
+    environment: ${APP_ENV:local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  services:
+    organization:
+      url: ${ORGANIZATION_SERVICE_URL:http://localhost:8082}
+  messaging:
+    exchange: ${RABBITMQ_CONSUMPTION_EXCHANGE:farmalink.consumption}
+    quota-reserved-queue: ${RABBITMQ_QUOTA_RESERVED_QUEUE:consumption.quota.reserved.q}
+    quota-rejected-queue: ${RABBITMQ_QUOTA_REJECTED_QUEUE:consumption.quota.rejected.q}
+    consumption-confirmed-queue: ${RABBITMQ_CONSUMPTION_CONFIRMED_QUEUE:consumption.confirmed.summary.q}
+    dlq-routing-key: ${RABBITMQ_SAGA_DLQ_ROUTING_KEY:consumption.saga.dlq}
+
+========== backend\services\consumption\src\main\resources\application.yml ==========
+server:
+  port: ${SERVER_PORT:8084}
+
+spring:
+  application:
+    name: consumption-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/farmalink_consumption}
+    username: ${SPRING_DATASOURCE_USERNAME:farmalink}
+    password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: public
+        format_sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_AMQP_PORT:5672}
+    username: ${RABBITMQ_USER:farmalink}
+    password: ${RABBITMQ_PASS:farmalink}
+    listener:
+      simple:
+        auto-startup: ${RABBITMQ_LISTENER_AUTO_STARTUP:false}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,circuitbreakers
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  health:
+    circuitbreakers:
+      enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      organization:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+  retry:
+    instances:
+      organization:
+        maxAttempts: 3
+        waitDuration: 2s
+        exponentialBackoffMultiplier: 2
+
+app:
+  service:
+    name: ${SPRING_APPLICATION_NAME:consumption-service}
+    version: ${APP_VERSION:0.1.0-SNAPSHOT}
+    environment: ${APP_ENV:local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  services:
+    organization:
+      url: ${ORGANIZATION_SERVICE_URL:http://localhost:8082}
+  messaging:
+    exchange: ${RABBITMQ_CONSUMPTION_EXCHANGE:farmalink.consumption}
+    quota-reserved-queue: ${RABBITMQ_QUOTA_RESERVED_QUEUE:consumption.quota.reserved.q}
+    quota-rejected-queue: ${RABBITMQ_QUOTA_REJECTED_QUEUE:consumption.quota.rejected.q}
+    consumption-confirmed-queue: ${RABBITMQ_CONSUMPTION_CONFIRMED_QUEUE:consumption.confirmed.summary.q}
+    dlq-routing-key: ${RABBITMQ_SAGA_DLQ_ROUTING_KEY:consumption.saga.dlq}
+
+========== backend\services\identity\Dockerfile ==========
+# syntax=docker/dockerfile:1.7
+
+ARG SERVICE_NAME=identity
+ARG JAVA_VERSION=21
+
+FROM eclipse-temurin:${JAVA_VERSION}-jdk-jammy AS builder
+ARG SERVICE_NAME
+WORKDIR /workspace
+
+COPY gradlew gradlew.bat settings.gradle build.gradle ./
+COPY gradle ./gradle
+COPY services/${SERVICE_NAME}/build.gradle ./services/${SERVICE_NAME}/build.gradle
+COPY services/${SERVICE_NAME}/src ./services/${SERVICE_NAME}/src
+
+RUN sed -i 's/\r$//' ./gradlew \
+    && chmod +x ./gradlew \
+    && ./gradlew :services:${SERVICE_NAME}:bootJar -x test --no-daemon \
+    && mkdir -p /workspace/out \
+    && JAR_FILE=$(find /workspace/services/${SERVICE_NAME}/build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-plain.jar' | head -n 1) \
+    && test -n "$JAR_FILE" \
+    && cp "$JAR_FILE" /workspace/out/app.jar
+
+# --- Base runtime común (no-root + HEALTHCHECK) ---
+FROM eclipse-temurin:${JAVA_VERSION}-jre-jammy AS runtime-base
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 farmalink \
+    && useradd --system --uid 10001 --gid 10001 --shell /usr/sbin/nologin farmalink
+
+WORKDIR /app
+COPY --from=builder --chown=farmalink:farmalink /workspace/out/app.jar /app/app.jar
+
+ENV SERVER_PORT=8080 \
+    JAVA_OPTS=""
+
+USER farmalink:farmalink
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD curl -fsS http://localhost:${SERVER_PORT}/actuator/health || exit 1
+
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
+
+# --- Target QA: 100% traces ---
+FROM runtime-base AS runtime-qa
+ENV OTEL_TRACES_SAMPLER=parentbased_traceidratio \
+    OTEL_TRACES_SAMPLER_ARG=1.0 \
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY=1.0
+
+# --- Target PROD: 10% traces, sin detalles en /actuator/health ---
+FROM runtime-base AS runtime-prod
+ENV OTEL_TRACES_SAMPLER=parentbased_traceidratio \
+    OTEL_TRACES_SAMPLER_ARG=0.1 \
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY=0.1 \
+    MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never \
+    MANAGEMENT_ENDPOINT_HEALTH_SHOW_COMPONENTS=never
+
+========== backend\services\identity\build\resources\main\application.yml ==========
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: identity-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/farmalink_identity}
+    username: ${SPRING_DATASOURCE_USERNAME:farmalink}
+    password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: identity
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+app:
+  service:
+    name: ${SPRING_APPLICATION_NAME:identity-service}
+    version: ${APP_VERSION:0.1.0-SNAPSHOT}
+    environment: ${APP_ENV:local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  jwt:
+    issuer: ${JWT_ISSUER:http://localhost:8081}
+    ttl-minutes: ${JWT_TTL_MINUTES:15}
+    key-id: ${JWT_KEY_ID:farmalink-rsa-key-1}
+    private-key-pem: ${JWT_PRIVATE_KEY_PEM:}
+    public-key-pem: ${JWT_PUBLIC_KEY_PEM:}
+  auth:
+    active-directory:
+      enabled: ${AD_ENABLED:false}
+      domain: ${AD_DOMAIN:corp.farmalink.local}
+      url: ${AD_URL:ldap://localhost:389}
+      provider-type: ${AD_PROVIDER_TYPE:LDAP_OIDC}
+
+========== backend\services\identity\src\main\resources\application.yml ==========
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: identity-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/farmalink_identity}
+    username: ${SPRING_DATASOURCE_USERNAME:farmalink}
+    password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: identity
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+app:
+  service:
+    name: ${SPRING_APPLICATION_NAME:identity-service}
+    version: ${APP_VERSION:0.1.0-SNAPSHOT}
+    environment: ${APP_ENV:local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  jwt:
+    issuer: ${JWT_ISSUER:http://localhost:8081}
+    ttl-minutes: ${JWT_TTL_MINUTES:15}
+    key-id: ${JWT_KEY_ID:farmalink-rsa-key-1}
+    private-key-pem: ${JWT_PRIVATE_KEY_PEM:}
+    public-key-pem: ${JWT_PUBLIC_KEY_PEM:}
+  auth:
+    active-directory:
+      enabled: ${AD_ENABLED:false}
+      domain: ${AD_DOMAIN:corp.farmalink.local}
+      url: ${AD_URL:ldap://localhost:389}
+      provider-type: ${AD_PROVIDER_TYPE:LDAP_OIDC}
+
+========== backend\services\organization\Dockerfile ==========
+# syntax=docker/dockerfile:1.7
+
+ARG SERVICE_NAME=organization
+ARG JAVA_VERSION=21
+
+FROM eclipse-temurin:${JAVA_VERSION}-jdk-jammy AS builder
+ARG SERVICE_NAME
+WORKDIR /workspace
+
+COPY gradlew gradlew.bat settings.gradle build.gradle ./
+COPY gradle ./gradle
+COPY services/${SERVICE_NAME}/build.gradle ./services/${SERVICE_NAME}/build.gradle
+COPY services/${SERVICE_NAME}/src ./services/${SERVICE_NAME}/src
+
+RUN sed -i 's/\r$//' ./gradlew \
+    && chmod +x ./gradlew \
+    && ./gradlew :services:${SERVICE_NAME}:bootJar -x test --no-daemon \
+    && mkdir -p /workspace/out \
+    && JAR_FILE=$(find /workspace/services/${SERVICE_NAME}/build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-plain.jar' | head -n 1) \
+    && test -n "$JAR_FILE" \
+    && cp "$JAR_FILE" /workspace/out/app.jar
+
+# --- Base runtime comÃºn (no-root + HEALTHCHECK) ---
+FROM eclipse-temurin:${JAVA_VERSION}-jre-jammy AS runtime-base
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 farmalink \
+    && useradd --system --uid 10001 --gid 10001 --shell /usr/sbin/nologin farmalink
+
+WORKDIR /app
+COPY --from=builder --chown=farmalink:farmalink /workspace/out/app.jar /app/app.jar
+
+ENV SERVER_PORT=8080 \
+    JAVA_OPTS=""
+
+USER farmalink:farmalink
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl -fsS http://localhost:${SERVER_PORT}/actuator/health/liveness || exit 1
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
+
+# --- Target QA: 100% traces ---
+FROM runtime-base AS runtime-qa
+ENV OTEL_TRACES_SAMPLER=parentbased_traceidratio \
+    OTEL_TRACES_SAMPLER_ARG=1.0 \
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY=1.0
+
+# --- Target PROD: 10% traces, sin detalles en /actuator/health ---
+FROM runtime-base AS runtime-prod
+ENV OTEL_TRACES_SAMPLER=parentbased_traceidratio \
+    OTEL_TRACES_SAMPLER_ARG=0.1 \
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY=0.1 \
+    MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never \
+    MANAGEMENT_ENDPOINT_HEALTH_SHOW_COMPONENTS=never
+
+========== backend\services\organization\build\resources\main\application.yml ==========
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: organization-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/farmalink_organization}
+    username: ${SPRING_DATASOURCE_USERNAME:farmalink}
+    password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: organization
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+app:
+  service:
+    name: ${SPRING_APPLICATION_NAME:organization-service}
+    version: ${APP_VERSION:0.1.0-SNAPSHOT}
+    environment: ${APP_ENV:local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+
+========== backend\services\organization\src\main\resources\application.yml ==========
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: organization-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/farmalink_organization}
+    username: ${SPRING_DATASOURCE_USERNAME:farmalink}
+    password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: organization
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+app:
+  service:
+    name: ${SPRING_APPLICATION_NAME:organization-service}
+    version: ${APP_VERSION:0.1.0-SNAPSHOT}
+    environment: ${APP_ENV:local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+
+========== backend\services\workforce\Dockerfile ==========
+# syntax=docker/dockerfile:1.7
+
+ARG SERVICE_NAME=workforce
+ARG JAVA_VERSION=21
+
+FROM eclipse-temurin:${JAVA_VERSION}-jdk-jammy AS builder
+ARG SERVICE_NAME
+WORKDIR /workspace
+
+COPY gradlew gradlew.bat settings.gradle build.gradle ./
+COPY gradle ./gradle
+COPY services/${SERVICE_NAME}/build.gradle ./services/${SERVICE_NAME}/build.gradle
+COPY services/${SERVICE_NAME}/src ./services/${SERVICE_NAME}/src
+
+RUN sed -i 's/\r$//' ./gradlew \
+    && chmod +x ./gradlew \
+    && ./gradlew :services:${SERVICE_NAME}:bootJar -x test --no-daemon \
+    && mkdir -p /workspace/out \
+    && JAR_FILE=$(find /workspace/services/${SERVICE_NAME}/build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-plain.jar' | head -n 1) \
+    && test -n "$JAR_FILE" \
+    && cp "$JAR_FILE" /workspace/out/app.jar
+
+# --- Base runtime común (no-root + HEALTHCHECK) ---
+FROM eclipse-temurin:${JAVA_VERSION}-jre-jammy AS runtime-base
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 farmalink \
+    && useradd --system --uid 10001 --gid 10001 --shell /usr/sbin/nologin farmalink
+
+WORKDIR /app
+COPY --from=builder --chown=farmalink:farmalink /workspace/out/app.jar /app/app.jar
+
+ENV SERVER_PORT=8080 \
+    JAVA_OPTS=""
+
+USER farmalink:farmalink
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl -fsS http://localhost:${SERVER_PORT}/actuator/health/liveness || exit 1
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
+
+# --- Target QA: 100% traces ---
+FROM runtime-base AS runtime-qa
+ENV OTEL_TRACES_SAMPLER=parentbased_traceidratio \
+    OTEL_TRACES_SAMPLER_ARG=1.0 \
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY=1.0
+
+# --- Target PROD: 10% traces, sin detalles en /actuator/health ---
+FROM runtime-base AS runtime-prod
+ENV OTEL_TRACES_SAMPLER=parentbased_traceidratio \
+    OTEL_TRACES_SAMPLER_ARG=0.1 \
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY=0.1 \
+    MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never \
+    MANAGEMENT_ENDPOINT_HEALTH_SHOW_COMPONENTS=never
+
+========== backend\services\workforce\build\resources\main\application.yml ==========
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: workforce-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/farmalink_workforce}
+    username: ${SPRING_DATASOURCE_USERNAME:farmalink}
+    password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: public
+        format_sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_AMQP_PORT:5672}
+    username: ${RABBITMQ_USER:farmalink}
+    password: ${RABBITMQ_PASS:farmalink}
+    listener:
+      simple:
+        auto-startup: ${RABBITMQ_LISTENER_AUTO_STARTUP:false}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+app:
+  service:
+    name: ${SPRING_APPLICATION_NAME:workforce-service}
+    version: ${APP_VERSION:0.1.0-SNAPSHOT}
+    environment: ${APP_ENV:local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  messaging:
+    exchange: ${RABBITMQ_CONSUMPTION_EXCHANGE:farmalink.consumption}
+    consumption-registered-queue: ${RABBITMQ_CONSUMPTION_REGISTERED_QUEUE:workforce.consumption.registered.q}
+
+========== backend\services\workforce\src\main\resources\application.yml ==========
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: workforce-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/farmalink_workforce}
+    username: ${SPRING_DATASOURCE_USERNAME:farmalink}
+    password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: public
+        format_sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_AMQP_PORT:5672}
+    username: ${RABBITMQ_USER:farmalink}
+    password: ${RABBITMQ_PASS:farmalink}
+    listener:
+      simple:
+        auto-startup: ${RABBITMQ_LISTENER_AUTO_STARTUP:false}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+app:
+  service:
+    name: ${SPRING_APPLICATION_NAME:workforce-service}
+    version: ${APP_VERSION:0.1.0-SNAPSHOT}
+    environment: ${APP_ENV:local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  messaging:
+    exchange: ${RABBITMQ_CONSUMPTION_EXCHANGE:farmalink.consumption}
+    consumption-registered-queue: ${RABBITMQ_CONSUMPTION_REGISTERED_QUEUE:workforce.consumption.registered.q}

@@ -1,0 +1,294 @@
+﻿
+==========================================
+ENTORNO: qa
+==========================================
+
+========== qa / main.tf ==========
+locals {
+  project_name = var.project_name
+
+  common_tags = merge(
+    {
+      Project     = var.project_name
+      Environment = var.environment
+      ManagedBy   = "Terraform"
+      Owner       = "FarmaLink"
+      Application = "PharmacyBenefitsPlatform"
+    },
+    var.common_tags
+  )
+
+  resource_prefix = lower(
+    "${var.project_name}-${var.environment}"
+  )
+}
+
+module "ecr" {
+  source = "../../modules/ecr"
+
+  environment        = var.environment
+  image_tag_mutability = "MUTABLE"
+  max_image_count    = 10
+  common_tags        = local.common_tags
+}
+
+========== qa / variables.tf ==========
+variable "project_name" {
+  description = "Name of the FarmaLink project."
+  type        = string
+  default     = "FarmaLink"
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+
+  validation {
+    condition     = contains(["qa", "production"], var.environment)
+    error_message = "Environment must be qa or production."
+  }
+}
+
+variable "aws_region" {
+  description = "AWS region where resources will be deployed."
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "aws_account_id" {
+  description = "Expected AWS Academy account ID."
+  type        = string
+  default     = "835300723685"
+
+  validation {
+    condition     = can(regex("^[0-9]{12}$", var.aws_account_id))
+    error_message = "AWS account ID must contain exactly 12 digits."
+  }
+}
+
+variable "common_tags" {
+  description = "Additional tags applied to AWS resources."
+  type        = map(string)
+  default     = {}
+}
+
+========== qa / outputs.tf ==========
+output "project_name" {
+  description = "FarmaLink project name."
+  value       = local.project_name
+}
+
+output "environment" {
+  description = "Current Terraform environment."
+  value       = var.environment
+}
+
+output "aws_region" {
+  description = "Configured AWS region."
+  value       = var.aws_region
+}
+
+output "aws_account_id" {
+  description = "Expected AWS account ID."
+  value       = var.aws_account_id
+}
+
+output "resource_prefix" {
+  description = "Naming prefix for environment resources."
+  value       = local.resource_prefix
+}
+
+output "common_tags" {
+  description = "Common resource tags."
+  value       = local.common_tags
+}
+
+output "ecr_repository_urls" {
+  description = "ECR repository URLs for all FarmaLink services in QA."
+  value       = module.ecr.repository_urls
+}
+
+output "ecr_repository_arns" {
+  description = "ECR repository ARNs for all FarmaLink services in QA."
+  value       = module.ecr.repository_arns
+}
+
+========== qa / providers.tf ==========
+provider "aws" {
+  region = var.aws_region
+
+  allowed_account_ids = [
+    var.aws_account_id
+  ]
+
+  default_tags {
+    tags = local.common_tags
+  }
+}
+
+========== qa / versions.tf ==========
+terraform {
+  required_version = ">= 1.5.0, < 2.0.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+========== ARCHIVOS TF DEL ENTORNO ==========
+backend.tf
+main.tf
+outputs.tf
+providers.tf
+variables.tf
+versions.tf
+
+==========================================
+ENTORNO: production
+==========================================
+
+========== production / main.tf ==========
+locals {
+  project_name = var.project_name
+
+  common_tags = merge(
+    {
+      Project     = var.project_name
+      Environment = var.environment
+      ManagedBy   = "Terraform"
+      Owner       = "FarmaLink"
+      Application = "PharmacyBenefitsPlatform"
+    },
+    var.common_tags
+  )
+
+  resource_prefix = lower(
+    "${var.project_name}-${var.environment}"
+  )
+}
+
+module "ecr" {
+  source = "../../modules/ecr"
+
+  environment        = var.environment
+  image_tag_mutability = "IMMUTABLE"
+  max_image_count    = 30
+  common_tags        = local.common_tags
+}
+
+========== production / variables.tf ==========
+variable "project_name" {
+  description = "Name of the FarmaLink project."
+  type        = string
+  default     = "FarmaLink"
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+
+  validation {
+    condition     = contains(["qa", "production"], var.environment)
+    error_message = "Environment must be qa or production."
+  }
+}
+
+variable "aws_region" {
+  description = "AWS region where resources will be deployed."
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "aws_account_id" {
+  description = "Expected AWS Academy account ID."
+  type        = string
+  default     = "835300723685"
+
+  validation {
+    condition     = can(regex("^[0-9]{12}$", var.aws_account_id))
+    error_message = "AWS account ID must contain exactly 12 digits."
+  }
+}
+
+variable "common_tags" {
+  description = "Additional tags applied to AWS resources."
+  type        = map(string)
+  default     = {}
+}
+
+========== production / outputs.tf ==========
+output "project_name" {
+  description = "FarmaLink project name."
+  value       = local.project_name
+}
+
+output "environment" {
+  description = "Current Terraform environment."
+  value       = var.environment
+}
+
+output "aws_region" {
+  description = "Configured AWS region."
+  value       = var.aws_region
+}
+
+output "aws_account_id" {
+  description = "Expected AWS account ID."
+  value       = var.aws_account_id
+}
+
+output "resource_prefix" {
+  description = "Naming prefix for environment resources."
+  value       = local.resource_prefix
+}
+
+output "common_tags" {
+  description = "Common resource tags."
+  value       = local.common_tags
+}
+
+output "ecr_repository_urls" {
+  description = "ECR repository URLs for all FarmaLink services in production."
+  value       = module.ecr.repository_urls
+}
+
+output "ecr_repository_arns" {
+  description = "ECR repository ARNs for all FarmaLink services in production."
+  value       = module.ecr.repository_arns
+}
+
+========== production / providers.tf ==========
+provider "aws" {
+  region = var.aws_region
+
+  allowed_account_ids = [
+    var.aws_account_id
+  ]
+
+  default_tags {
+    tags = local.common_tags
+  }
+}
+
+========== production / versions.tf ==========
+terraform {
+  required_version = ">= 1.5.0, < 2.0.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+========== ARCHIVOS TF DEL ENTORNO ==========
+backend.tf
+main.tf
+outputs.tf
+providers.tf
+variables.tf
+versions.tf

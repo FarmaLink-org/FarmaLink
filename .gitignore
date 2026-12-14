@@ -15,6 +15,8 @@ Desktop.ini
 *.pem
 *.key
 secrets/
+!infrastructure/terraform/modules/secrets/
+!infrastructure/terraform/modules/secrets/**
 credentials/
 
 # Logs
