@@ -35,12 +35,13 @@ variable "security_group_ids" {
 }
 
 variable "database_name" {
-  description = "Initial PostgreSQL database. Other application databases are created separately."
+  description = "Optional initial database. Null keeps the default postgres database; application databases are listed in databases and created by the bastion bootstrap."
   type        = string
-  default     = "identity"
+  default     = null
+  nullable    = true
 
   validation {
-    condition     = can(regex("^[A-Za-z][A-Za-z0-9_]{0,62}$", var.database_name))
+    condition     = var.database_name == null || can(regex("^[A-Za-z][A-Za-z0-9_]{0,62}$", var.database_name))
     error_message = "database_name must start with a letter and contain only letters, numbers, and underscores."
   }
 }
@@ -178,4 +179,10 @@ variable "tags" {
   description = "Additional resource tags."
   type        = map(string)
   default     = {}
+}
+
+variable "databases" {
+  description = "Microservices that get an isolated database named <project_name>_<service> on this instance."
+  type        = list(string)
+  default     = ["identity", "organization", "workforce", "consumption"]
 }

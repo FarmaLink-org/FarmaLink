@@ -49,7 +49,7 @@ variable "alb_listener_arn" {
 variable "cors_allow_origins" {
   description = "Origins allowed by CORS."
   type        = list(string)
-  default     = ["*"]
+  default     = ["http://localhost:5173", "https://localhost", "capacitor://localhost", "app://farmalink"]
 }
 
 variable "cors_allow_methods" {

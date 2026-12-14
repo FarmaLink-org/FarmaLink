@@ -15,11 +15,13 @@ variable "environment" {
 }
 
 variable "ami_id" {
-  description = "Existing, region-compatible EC2 AMI ID."
+  description = "Optional AMI ID. When null the latest Amazon Linux 2023 x86_64 AMI is used."
   type        = string
+  default     = null
+  nullable    = true
 
   validation {
-    condition     = can(regex("^ami-[0-9a-fA-F]+$", var.ami_id))
+    condition     = var.ami_id == null || can(regex("^ami-[0-9a-fA-F]+$", var.ami_id))
     error_message = "ami_id must be a valid AMI identifier."
   }
 }
@@ -30,40 +32,36 @@ variable "instance_type" {
   default     = "t3.micro"
 }
 
-variable "vpc_id" {
-  description = "VPC ID where the bastion security group will be created."
-  type        = string
-}
-
 variable "subnet_id" {
-  description = "Subnet ID where the bastion instance will be launched."
+  description = "Subnet ID where the bastion is launched (a public subnet when associate_public_ip_address is true)."
   type        = string
 }
 
-variable "associate_public_ip_address" {
-  description = "Whether to associate a public IP. Keep false when using private access through SSM."
-  type        = bool
-  default     = false
-}
-
-variable "allowed_ssh_cidr_blocks" {
-  description = "Explicit IPv4 CIDR blocks allowed to connect over SSH. Empty disables SSH ingress."
+variable "security_group_ids" {
+  description = "Security groups attached to the bastion. Use the bastion security group of the network module: the data security group already allows it to reach PostgreSQL and RabbitMQ."
   type        = list(string)
-  default     = []
 
   validation {
-    condition = alltrue([
-      for cidr in var.allowed_ssh_cidr_blocks :
-      can(cidrhost(cidr, 0)) &&
-      !strcontains(cidr, ":") &&
-      cidr != "0.0.0.0/0"
-    ])
-    error_message = "Each SSH CIDR must be a valid IPv4 CIDR block."
+    condition     = length(var.security_group_ids) > 0
+    error_message = "At least one security group is required."
   }
 }
 
+variable "associate_public_ip_address" {
+  description = "Assign a public IP so the instance reaches SSM and package repositories. Use false only when the VPC has NAT or VPC endpoints."
+  type        = bool
+  default     = true
+}
+
 variable "instance_profile_name" {
-  description = "Optional existing IAM instance profile name, for example an Academy-provided profile."
+  description = "Existing instance profile. AWS Academy provides LabInstanceProfile (SSM and Secrets Manager access)."
+  type        = string
+  default     = "LabInstanceProfile"
+  nullable    = true
+}
+
+variable "key_name" {
+  description = "Optional EC2 key pair for SSH. Leave null to use SSM Session Manager only."
   type        = string
   default     = null
   nullable    = true
@@ -72,7 +70,7 @@ variable "instance_profile_name" {
 variable "root_volume_size" {
   description = "Encrypted root volume size in GiB."
   type        = number
-  default     = 8
+  default     = 20
 
   validation {
     condition     = var.root_volume_size >= 8 && var.root_volume_size <= 100
@@ -84,6 +82,33 @@ variable "enable_detailed_monitoring" {
   description = "Enable detailed EC2 monitoring."
   type        = bool
   default     = false
+}
+
+variable "db_host" {
+  description = "RDS address (output endpoint of the rds module)."
+  type        = string
+}
+
+variable "db_port" {
+  description = "RDS port."
+  type        = number
+  default     = 5432
+}
+
+variable "db_master_secret_arn" {
+  description = "ARN of the secret with the RDS master credentials (json keys username and password), for example master_user_secret_arn of the rds module."
+  type        = string
+}
+
+variable "db_service_secret_arns" {
+  description = "Map service => ARN of the secret with the service database credentials (json keys username, password, dbname). Produced by the secrets module."
+  type        = map(string)
+}
+
+variable "auto_init_databases" {
+  description = "Run the database bootstrap automatically at first boot (retries until RDS accepts connections). It can always be re-run with sudo /opt/farmalink/init-databases.sh."
+  type        = bool
+  default     = true
 }
 
 variable "tags" {

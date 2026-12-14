@@ -20,8 +20,9 @@ variable "environment" {
 }
 
 variable "secret_names" {
-  description = "Set of secret identifiers. Values are not stored by this module."
+  description = "Set of secret identifiers created empty (values set out-of-band, for example directory-bind). Values are not stored by this module."
   type        = set(string)
+  default     = []
 
   validation {
     condition = alltrue([
@@ -42,13 +43,13 @@ variable "kms_key_id" {
 }
 
 variable "recovery_window_in_days" {
-  description = "Number of days before a deleted secret is permanently removed."
+  description = "Days before a deleted secret is permanently removed. 0 deletes immediately (useful in QA)."
   type        = number
-  default     = 30
+  default     = 7
 
   validation {
-    condition     = var.recovery_window_in_days >= 7 && var.recovery_window_in_days <= 30
-    error_message = "recovery_window_in_days must be between 7 and 30."
+    condition     = var.recovery_window_in_days == 0 || (var.recovery_window_in_days >= 7 && var.recovery_window_in_days <= 30)
+    error_message = "recovery_window_in_days must be 0 (delete immediately) or between 7 and 30."
   }
 }
 
@@ -56,4 +57,28 @@ variable "tags" {
   description = "Additional tags applied to the secrets."
   type        = map(string)
   default     = {}
+}
+
+variable "database_services" {
+  description = "Microservices that get their own PostgreSQL role, database name and generated password."
+  type        = set(string)
+  default     = ["identity", "organization", "workforce", "consumption"]
+}
+
+variable "create_rabbitmq_credentials" {
+  description = "Generate the RabbitMQ application credentials secret."
+  type        = bool
+  default     = true
+}
+
+variable "rabbitmq_username" {
+  description = "RabbitMQ application username."
+  type        = string
+  default     = "farmalink"
+}
+
+variable "create_jwt_keypair" {
+  description = "Generate the JWT RSA key pair secret used by the identity service."
+  type        = bool
+  default     = true
 }

@@ -11,12 +11,22 @@ locals {
     var.tags
   )
 
+  # Role resolution order: explicit ARN > role created by this module > LabRole
+  # (AWS Academy cannot create IAM roles, so the pre-provisioned role is reused).
+  need_lab_execution = var.existing_execution_role_arn == null && !var.create_execution_role
+  need_lab_task      = var.existing_task_role_arn == null && !var.create_task_role
+  lookup_lab_role    = var.use_lab_role && (local.need_lab_execution || local.need_lab_task)
+
   execution_role_arn = var.existing_execution_role_arn != null ? var.existing_execution_role_arn : (
-    var.create_execution_role ? aws_iam_role.execution[0].arn : null
+    var.create_execution_role ? aws_iam_role.execution[0].arn : (
+      local.lookup_lab_role ? data.aws_iam_role.lab[0].arn : null
+    )
   )
 
   task_role_arn = var.existing_task_role_arn != null ? var.existing_task_role_arn : (
-    var.create_task_role ? aws_iam_role.task[0].arn : null
+    var.create_task_role ? aws_iam_role.task[0].arn : (
+      local.lookup_lab_role ? data.aws_iam_role.lab[0].arn : null
+    )
   )
 
   cluster_id = var.existing_cluster_id != null ? var.existing_cluster_id : (
@@ -52,6 +62,13 @@ locals {
       }
     ]
 
+    secrets = [
+      for key, value_from in var.secrets : {
+        name      = key
+        valueFrom = value_from
+      }
+    ]
+
     healthCheck = length(var.container_health_check) > 0 ? {
       command     = var.container_health_check
       interval    = 30
@@ -72,6 +89,12 @@ locals {
 }
 
 data "aws_region" "current" {}
+
+data "aws_iam_role" "lab" {
+  count = local.lookup_lab_role ? 1 : 0
+
+  name = var.lab_role_name
+}
 
 resource "aws_ecs_cluster" "this" {
   count = var.create_cluster && var.existing_cluster_id == null ? 1 : 0

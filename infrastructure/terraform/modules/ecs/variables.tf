@@ -128,9 +128,9 @@ variable "target_group_arn" {
 }
 
 variable "create_execution_role" {
-  description = "Create a dedicated ECS task execution role."
+  description = "Create a dedicated ECS task execution role. Keep false on AWS Academy (LabRole is used instead)."
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "existing_execution_role_arn" {
@@ -179,6 +179,25 @@ variable "enable_container_insights" {
 
 variable "tags" {
   description = "Additional tags applied to ECS resources."
+  type        = map(string)
+  default     = {}
+}
+
+
+variable "use_lab_role" {
+  description = "Use the pre-provisioned role named lab_role_name when no role ARN is given and no role is created (AWS Academy Learner Lab)."
+  type        = bool
+  default     = true
+}
+
+variable "lab_role_name" {
+  description = "Name of the pre-provisioned IAM role used as execution and task role."
+  type        = string
+  default     = "LabRole"
+}
+
+variable "secrets" {
+  description = "Container secrets: ENV_NAME => Secrets Manager valueFrom (secret ARN, or ARN:json-key:: to read one JSON key)."
   type        = map(string)
   default     = {}
 }

@@ -223,6 +223,30 @@ resource "aws_security_group" "data" {
     security_groups = [aws_security_group.ecs.id]
   }
 
+  ingress {
+    description     = "PostgreSQL from bastion (database bootstrap and administration)"
+    from_port       = var.db_port
+    to_port         = var.db_port
+    protocol        = "tcp"
+    security_groups = [aws_security_group.bastion.id]
+  }
+
+  ingress {
+    description     = "RabbitMQ AMQPS from bastion"
+    from_port       = var.mq_port
+    to_port         = var.mq_port
+    protocol        = "tcp"
+    security_groups = [aws_security_group.bastion.id]
+  }
+
+  ingress {
+    description     = "RabbitMQ management console from bastion"
+    from_port       = 443
+    to_port         = 443
+    protocol        = "tcp"
+    security_groups = [aws_security_group.bastion.id]
+  }
+
   egress {
     from_port   = 0
     to_port     = 0

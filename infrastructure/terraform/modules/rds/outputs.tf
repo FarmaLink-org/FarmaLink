@@ -42,3 +42,13 @@ output "parameter_group_name" {
   description = "RDS parameter group name."
   value       = aws_db_parameter_group.this.name
 }
+
+output "application_database_names" {
+  description = "Isolated databases that must exist on the instance, created by the bastion bootstrap."
+  value       = [for service in var.databases : "${var.project_name}_${service}"]
+}
+
+output "database_name_by_service" {
+  description = "Map service => isolated database name."
+  value       = { for service in var.databases : service => "${var.project_name}_${service}" }
+}
