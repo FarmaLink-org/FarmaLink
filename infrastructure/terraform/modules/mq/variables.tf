@@ -47,9 +47,9 @@ variable "engine_version" {
 }
 
 variable "instance_type" {
-  description = "Amazon MQ RabbitMQ broker instance type."
+  description = "Amazon MQ RabbitMQ broker instance type. mq.t3.micro is deprecated and unavailable for new brokers and never supports clusters."
   type        = string
-  default     = "mq.t3.micro"
+  default     = "mq.m7g.medium"
 }
 
 variable "deployment_mode" {

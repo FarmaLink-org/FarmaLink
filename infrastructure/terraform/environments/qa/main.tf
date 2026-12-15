@@ -29,6 +29,7 @@ locals {
     rds_backup_days      = 1
     rds_deletion_guard   = false
     rds_skip_final       = true
+    mq_instance_type     = "mq.m7g.medium"
     mq_deployment_mode   = "SINGLE_INSTANCE"
     task_cpu             = 256
     task_memory          = 512
@@ -198,6 +199,7 @@ module "mq" {
   subnet_ids         = [module.network.private_subnet_ids[0]]
   security_group_ids = [module.network.data_security_group_id]
   engine_version     = "3.13"
+  instance_type      = local.profile.mq_instance_type
   deployment_mode    = local.profile.mq_deployment_mode
   username           = module.secrets.rabbitmq_username
   password           = module.secrets.rabbitmq_password
