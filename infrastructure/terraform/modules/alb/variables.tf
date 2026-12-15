@@ -63,7 +63,7 @@ variable "target_groups" {
   type = map(object({
     port              = number
     protocol          = optional(string, "HTTP")
-    health_check_path = optional(string, "/health")
+    health_check_path = optional(string, "/actuator/health/liveness")
     path_patterns     = optional(list(string), [])
   }))
 

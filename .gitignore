@@ -83,3 +83,6 @@ venv/
 # Evidencia de pruebas (FAR-43)
 reports/
 k6-summary.json
+
+# Provider locks are tracked per environment, not per reusable module
+infrastructure/terraform/modules/**/.terraform.lock.hcl
