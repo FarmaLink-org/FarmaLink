@@ -1,0 +1,201 @@
+asyncapi: 3.0.0
+info:
+  title: FarmaLink Consumption Events API
+  version: 1.0.0
+  description: >
+    Spec-Driven Development (SDD) event contract for FarmaLink consumption
+    registration, workforce quota reservation/rejection, and confirmation
+    workflows over RabbitMQ.
+
+servers:
+  local:
+    host: localhost:5672
+    protocol: amqp
+    description: Local RabbitMQ AMQP broker (Management UI on http://localhost:15672)
+
+channels:
+  consumptionRegistered:
+    address: consumption.registered
+    messages:
+      ConsumptionRegistered:
+        $ref: '#/components/messages/ConsumptionRegistered'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: farmalink.consumption
+          type: topic
+          durable: true
+        queues:
+          - name: workforce.consumption-registered
+            durable: true
+            deadLetterExchange: farmalink.consumption.dlx
+            deadLetterRoutingKey: workforce.consumption-registered.dlq
+          - name: workforce.consumption-registered.dlq
+            durable: true
+
+  quotaReserved:
+    address: quota.reserved
+    messages:
+      QuotaReserved:
+        $ref: '#/components/messages/QuotaReserved'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: farmalink.consumption
+          type: topic
+          durable: true
+        queues:
+          - name: consumption.quota-reserved
+            durable: true
+            deadLetterExchange: farmalink.consumption.dlx
+            deadLetterRoutingKey: consumption.quota-reserved.dlq
+          - name: consumption.quota-reserved.dlq
+            durable: true
+
+  quotaRejected:
+    address: quota.rejected
+    messages:
+      QuotaRejected:
+        $ref: '#/components/messages/QuotaRejected'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: farmalink.consumption
+          type: topic
+          durable: true
+        queues:
+          - name: consumption.quota-rejected
+            durable: true
+            deadLetterExchange: farmalink.consumption.dlx
+            deadLetterRoutingKey: consumption.quota-rejected.dlq
+          - name: consumption.quota-rejected.dlq
+            durable: true
+
+  consumptionConfirmed:
+    address: consumption.confirmed
+    messages:
+      ConsumptionConfirmed:
+        $ref: '#/components/messages/ConsumptionConfirmed'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: farmalink.consumption
+          type: topic
+          durable: true
+
+operations:
+  publishConsumptionRegistered:
+    action: send
+    channel:
+      $ref: '#/channels/consumptionRegistered'
+    messages:
+      - $ref: '#/channels/consumptionRegistered/messages/ConsumptionRegistered'
+
+  consumeConsumptionRegistered:
+    action: receive
+    channel:
+      $ref: '#/channels/consumptionRegistered'
+    messages:
+      - $ref: '#/channels/consumptionRegistered/messages/ConsumptionRegistered'
+
+  publishQuotaReserved:
+    action: send
+    channel:
+      $ref: '#/channels/quotaReserved'
+    messages:
+      - $ref: '#/channels/quotaReserved/messages/QuotaReserved'
+
+  consumeQuotaReserved:
+    action: receive
+    channel:
+      $ref: '#/channels/quotaReserved'
+    messages:
+      - $ref: '#/channels/quotaReserved/messages/QuotaReserved'
+
+  publishQuotaRejected:
+    action: send
+    channel:
+      $ref: '#/channels/quotaRejected'
+    messages:
+      - $ref: '#/channels/quotaRejected/messages/QuotaRejected'
+
+  consumeQuotaRejected:
+    action: receive
+    channel:
+      $ref: '#/channels/quotaRejected'
+    messages:
+      - $ref: '#/channels/quotaRejected/messages/QuotaRejected'
+
+  publishConsumptionConfirmed:
+    action: send
+    channel:
+      $ref: '#/channels/consumptionConfirmed'
+    messages:
+      - $ref: '#/channels/consumptionConfirmed/messages/ConsumptionConfirmed'
+
+components:
+  messages:
+    ConsumptionRegistered:
+      name: ConsumptionRegistered
+      title: Consumption Registered Event
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ConsumptionEventPayload'
+
+    QuotaReserved:
+      name: QuotaReserved
+      title: Quota Reserved Event
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ConsumptionEventPayload'
+
+    QuotaRejected:
+      name: QuotaRejected
+      title: Quota Rejected Event
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ConsumptionEventPayload'
+
+    ConsumptionConfirmed:
+      name: ConsumptionConfirmed
+      title: Consumption Confirmed Event
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ConsumptionEventPayload'
+
+  schemas:
+    ConsumptionEventPayload:
+      type: object
+      required:
+        - messageId
+        - occurredAt
+        - purchaseId
+        - employeeId
+        - amount
+      additionalProperties: false
+      properties:
+        messageId:
+          type: string
+          format: uuid
+          description: Unique identifier for idempotency and tracing.
+        occurredAt:
+          type: string
+          format: date-time
+          description: ISO-8601 UTC timestamp when the event occurred.
+        purchaseId:
+          type: string
+          minLength: 1
+          description: Identifier of the consumption purchase.
+        employeeId:
+          type: string
+          minLength: 1
+          description: Identifier of the employee evaluated for benefit quota.
+        amount:
+          type: number
+          format: double
+          minimum: 0.01
+          description: Consumption amount associated with the purchase.

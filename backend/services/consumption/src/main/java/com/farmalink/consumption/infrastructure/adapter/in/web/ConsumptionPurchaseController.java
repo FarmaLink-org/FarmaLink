@@ -1,6 +1,7 @@
 package com.farmalink.consumption.infrastructure.adapter.in.web;
 
 import com.farmalink.consumption.domain.model.Purchase;
+import com.farmalink.consumption.domain.port.in.GetConsumptionSummaryUseCase;
 import com.farmalink.consumption.domain.port.in.GetPurchaseUseCase;
 import com.farmalink.consumption.domain.port.in.RegisterPurchaseCommand;
 import com.farmalink.consumption.domain.port.in.RegisterPurchaseItemCommand;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -23,13 +25,16 @@ public class ConsumptionPurchaseController {
 
     private final RegisterPurchaseUseCase registerPurchaseUseCase;
     private final GetPurchaseUseCase getPurchaseUseCase;
+    private final GetConsumptionSummaryUseCase getConsumptionSummaryUseCase;
 
     public ConsumptionPurchaseController(
             RegisterPurchaseUseCase registerPurchaseUseCase,
-            GetPurchaseUseCase getPurchaseUseCase
+            GetPurchaseUseCase getPurchaseUseCase,
+            GetConsumptionSummaryUseCase getConsumptionSummaryUseCase
     ) {
         this.registerPurchaseUseCase = registerPurchaseUseCase;
         this.getPurchaseUseCase = getPurchaseUseCase;
+        this.getConsumptionSummaryUseCase = getConsumptionSummaryUseCase;
     }
 
     @PostMapping
@@ -62,6 +67,19 @@ public class ConsumptionPurchaseController {
         return ResponseEntity
                 .created(URI.create("/api/v1/consumption/purchases/" + created.getId()))
                 .body(PurchaseResponse.fromDomain(created));
+    }
+
+    @GetMapping("/summary")
+    @PreAuthorize("hasAnyRole('ADMIN','COMPANY','PHARMACY')")
+    public ResponseEntity<List<ConsumptionSummaryResponse>> getPurchaseSummary(
+            @RequestParam(required = false) String employeeId,
+            @RequestParam(required = false) String period
+    ) {
+        List<ConsumptionSummaryResponse> summaries = getConsumptionSummaryUseCase.getSummary(employeeId, period)
+                .stream()
+                .map(ConsumptionSummaryResponse::fromDomain)
+                .toList();
+        return ResponseEntity.ok(summaries);
     }
 
     @GetMapping("/{id}")

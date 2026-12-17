@@ -25,10 +25,10 @@ public class ConsumptionEntity {
     @Column(name = "id", length = 20, nullable = false)
     private String id;
 
-    @Column(name = "company_id", length = 20, nullable = false)
+    @Column(name = "company_id", length = 36, nullable = false)
     private String companyId;
 
-    @Column(name = "pharmacy_id", length = 20, nullable = false)
+    @Column(name = "pharmacy_id", length = 36, nullable = false)
     private String pharmacyId;
 
     @Column(name = "branch_id", length = 20, nullable = false)
