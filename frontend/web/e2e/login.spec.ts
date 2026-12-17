@@ -38,8 +38,7 @@ test.describe('FarmaLink - Login E2E', () => {
   test('allows a user to sign in and access the dashboard', async ({ page }) => {
 
     await page.route(
-      'http://localhost:8081/api/v1/identity/auth/login',
-      async route => {
+      '**/api/v1/identity/auth/login',      async route => {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
@@ -57,8 +56,7 @@ test.describe('FarmaLink - Login E2E', () => {
     );
 
     await page.route(
-      'http://localhost:8082/api/v1/organizations/auth/session',
-      async route => {
+      '**/api/v1/organizations/auth/session',      async route => {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',

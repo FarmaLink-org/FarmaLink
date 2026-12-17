@@ -19,16 +19,21 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import com.farmalink.identity.security.IdentitySecurityConfig;
 
 @WebMvcTest({
     AuthController.class,
     AuthProviderController.class
 })
-@Import(com.farmalink.identity.infrastructure.config.SecurityConfig.class)
+@Import(IdentitySecurityConfig.class)      
 class IdentityFunctionalTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockBean
+    private JwtDecoder jwtDecoder;
 
     @MockBean
     private AuthenticateUserUseCase authenticateUserUseCase;
