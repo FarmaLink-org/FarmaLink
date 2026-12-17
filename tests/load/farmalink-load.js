@@ -28,7 +28,7 @@ export default function () {
   // /actuator/health es público en los 4 servicios (los /api/v1/**/health exigen JWT).
   for (const [name, baseUrl] of Object.entries(services)) {
     group(name, () => {
-      const res = http.get(`${baseUrl}/actuator/health/liveness`);
+      const res = http.get(`${baseUrl}/actuator/health`);
       check(res, {
         [`${name} health responde 200`]: (r) => r.status === 200,
         [`${name} health status UP`]: (r) => r.json('status') === 'UP'
