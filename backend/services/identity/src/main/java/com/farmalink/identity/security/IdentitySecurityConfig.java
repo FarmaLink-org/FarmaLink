@@ -27,7 +27,8 @@ public class IdentitySecurityConfig {
                                 "/.well-known/openid-configuration",
                                 "/api/v1/auth/token",
                                 "/api/v1/identity/auth/**",
-                                "/actuator/health"
+                                "/actuator/health", 
+                                "/actuator/health/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

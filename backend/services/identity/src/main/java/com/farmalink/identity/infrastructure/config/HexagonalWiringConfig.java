@@ -6,6 +6,7 @@ import com.farmalink.identity.application.service.IdentityHealthService;
 import com.farmalink.identity.domain.port.in.AuthenticateUserUseCase;
 import com.farmalink.identity.domain.port.in.CheckIdentityHealthUseCase;
 import com.farmalink.identity.domain.port.in.GetAuthProvidersUseCase;
+import com.farmalink.identity.domain.port.out.AccessTokenPort;
 import com.farmalink.identity.domain.port.out.ActiveDirectoryPort;
 import com.farmalink.identity.domain.port.out.DirectoryAuthenticationPort;
 import com.farmalink.identity.domain.port.out.ServiceInfoPort;
@@ -32,13 +33,15 @@ public class HexagonalWiringConfig {
             ActiveDirectoryPort activeDirectoryPort,
             DirectoryAuthenticationPort directoryAuthenticationPort,
             UserRepository userRepository,
-            RoleRepository roleRepository
+            RoleRepository roleRepository,
+            AccessTokenPort accessTokenPort
     ) {
         return new IdentityAuthService(
                 activeDirectoryPort,
                 directoryAuthenticationPort,
                 userRepository,
-                roleRepository
+                roleRepository,
+                accessTokenPort
         );
     }
 }
