@@ -1,7 +1,6 @@
 package com.farmalink.organization.infrastructure.adapter.in.web;
 
-import org.springframework.security.access.prepost.PreAuthorize;
-
+import com.farmalink.organization.domain.port.in.GetPharmacyByIdUseCase;
 import com.farmalink.organization.infrastructure.adapter.out.persistence.CompanyEntity;
 import com.farmalink.organization.infrastructure.adapter.out.persistence.CompanyRepository;
 import com.farmalink.organization.infrastructure.adapter.out.persistence.PharmacyEntity;
@@ -10,8 +9,10 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,13 +28,16 @@ public class OrganizationDirectoryController {
 
     private final CompanyRepository companyRepository;
     private final PharmacyRepository pharmacyRepository;
+    private final GetPharmacyByIdUseCase getPharmacyByIdUseCase;
 
     public OrganizationDirectoryController(
             CompanyRepository companyRepository,
-            PharmacyRepository pharmacyRepository
+            PharmacyRepository pharmacyRepository,
+            GetPharmacyByIdUseCase getPharmacyByIdUseCase
     ) {
         this.companyRepository = companyRepository;
         this.pharmacyRepository = pharmacyRepository;
+        this.getPharmacyByIdUseCase = getPharmacyByIdUseCase;
     }
 
     @GetMapping("/companies")
@@ -55,6 +59,14 @@ public class OrganizationDirectoryController {
     @GetMapping("/pharmacies")
     public List<PharmacyEntity> listPharmacies() {
         return pharmacyRepository.findAll();
+    }
+
+    @GetMapping("/pharmacies/{id}")
+    public ResponseEntity<PharmacyResponseDto> getPharmacyById(@PathVariable("id") UUID id) {
+        return getPharmacyByIdUseCase.getPharmacyById(id)
+                .map(PharmacyResponseDto::fromDomain)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping("/pharmacies")
