@@ -17,6 +17,14 @@ spring:
       hibernate:
         default_schema: public
         format_sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_AMQP_PORT:5672}
+    username: ${RABBITMQ_USER:farmalink}
+    password: ${RABBITMQ_PASS:farmalink}
+    listener:
+      simple:
+        auto-startup: ${RABBITMQ_LISTENER_AUTO_STARTUP:false}
   security:
     oauth2:
       resourceserver:
@@ -27,7 +35,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics
   endpoint:
     health:
       show-details: when-authorized
@@ -41,3 +49,6 @@ app:
     environment: ${APP_ENV:local}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  messaging:
+    exchange: ${RABBITMQ_CONSUMPTION_EXCHANGE:farmalink.consumption}
+    consumption-registered-queue: ${RABBITMQ_CONSUMPTION_REGISTERED_QUEUE:workforce.consumption.registered.q}

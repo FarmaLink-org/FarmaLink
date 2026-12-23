@@ -10,7 +10,7 @@ import java.time.LocalDate;
 
 public record CreateEmployeeRequest(
         @Size(max = 20) String id,
-        @NotBlank @Size(max = 20) String companyId,
+        @NotBlank @Size(max = 36) String companyId,
         @NotBlank @Size(max = 140) String name,
         @NotBlank @Size(max = 80) String department,
         @Size(max = 100) String position,

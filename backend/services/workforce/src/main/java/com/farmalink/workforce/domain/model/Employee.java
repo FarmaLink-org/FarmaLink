@@ -15,6 +15,7 @@ public class Employee {
     private final String department;
     private final String position;
     private final BigDecimal quota;
+    private BigDecimal reservedQuota;
     private final EmployeeStatus status;
     private final LocalDate offboardedAt;
 
@@ -28,12 +29,30 @@ public class Employee {
             EmployeeStatus status,
             LocalDate offboardedAt
     ) {
+        this(id, companyId, name, department, position, quota, BigDecimal.ZERO, status, offboardedAt);
+    }
+
+    public Employee(
+            String id,
+            String companyId,
+            String name,
+            String department,
+            String position,
+            BigDecimal quota,
+            BigDecimal reservedQuota,
+            EmployeeStatus status,
+            LocalDate offboardedAt
+    ) {
         this.id = requireNonBlank(id, "id is required");
         this.companyId = requireNonBlank(companyId, "companyId is required");
         this.name = requireNonBlank(name, "name is required");
         this.department = requireNonBlank(department, "department is required");
         this.position = (position != null && !position.isBlank()) ? position.trim() : null;
-        this.quota = validateQuota(quota);
+        this.quota = validateNonNegativeAmount(quota, "quota must be greater than or equal to 0");
+        this.reservedQuota = validateNonNegativeAmount(
+                reservedQuota != null ? reservedQuota : BigDecimal.ZERO,
+                "reservedQuota must be greater than or equal to 0"
+        );
         this.status = Objects.requireNonNull(status, "status is required");
         this.offboardedAt = offboardedAt;
     }
@@ -41,8 +60,9 @@ public class Employee {
     public QuotaCalculation calculateQuota(LocalDate evaluatedOn) {
         LocalDate targetDate = evaluatedOn != null ? evaluatedOn : LocalDate.now();
         BigDecimal normalizedQuota = this.quota.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal normalizedReserved = this.reservedQuota.setScale(2, RoundingMode.HALF_UP);
 
-        return switch (this.status) {
+        QuotaCalculation base = switch (this.status) {
             case ACTIVE -> new QuotaCalculation(
                     this.id,
                     this.companyId,
@@ -83,6 +103,48 @@ public class Employee {
                     "OFFBOARDED_SETTLED_ZERO_QUOTA"
             );
         };
+
+        BigDecimal remaining = base.availableQuota().subtract(normalizedReserved);
+        if (remaining.compareTo(BigDecimal.ZERO) < 0) {
+            remaining = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        } else {
+            remaining = remaining.setScale(2, RoundingMode.HALF_UP);
+        }
+
+        return new QuotaCalculation(
+                base.employeeId(),
+                base.companyId(),
+                base.status(),
+                base.assignedQuota(),
+                remaining,
+                base.offboardedAt(),
+                base.evaluatedOn(),
+                base.ruleApplied()
+        );
+    }
+
+    public boolean canReserve(BigDecimal amount, LocalDate evaluatedOn) {
+        if (this.status != EmployeeStatus.ACTIVE || amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
+        BigDecimal normalizedAmount = amount.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal available = calculateQuota(evaluatedOn).availableQuota();
+        return available.compareTo(normalizedAmount) >= 0;
+    }
+
+    public void reserveQuota(BigDecimal amount, LocalDate evaluatedOn) {
+        if (this.status != EmployeeStatus.ACTIVE) {
+            throw new IllegalStateException("Employee is not ACTIVE");
+        }
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("amount must be greater than 0");
+        }
+        BigDecimal normalizedAmount = amount.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal available = calculateQuota(evaluatedOn).availableQuota();
+        if (available.compareTo(normalizedAmount) < 0) {
+            throw new IllegalStateException("Insufficient available quota");
+        }
+        this.reservedQuota = this.reservedQuota.add(normalizedAmount).setScale(2, RoundingMode.HALF_UP);
     }
 
     public String getId() {
@@ -109,6 +171,10 @@ public class Employee {
         return quota;
     }
 
+    public BigDecimal getReservedQuota() {
+        return reservedQuota;
+    }
+
     public EmployeeStatus getStatus() {
         return status;
     }
@@ -124,10 +190,10 @@ public class Employee {
         return value.trim();
     }
 
-    private static BigDecimal validateQuota(BigDecimal quota) {
-        if (quota == null || quota.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("quota must be greater than or equal to 0");
+    private static BigDecimal validateNonNegativeAmount(BigDecimal value, String message) {
+        if (value == null || value.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(message);
         }
-        return quota.setScale(2, RoundingMode.HALF_UP);
+        return value.setScale(2, RoundingMode.HALF_UP);
     }
 }
