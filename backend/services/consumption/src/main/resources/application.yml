@@ -15,7 +15,16 @@ spring:
       ddl-auto: validate
     properties:
       hibernate:
+        default_schema: public
         format_sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_AMQP_PORT:5672}
+    username: ${RABBITMQ_USER:farmalink}
+    password: ${RABBITMQ_PASS:farmalink}
+    listener:
+      simple:
+        auto-startup: ${RABBITMQ_LISTENER_AUTO_STARTUP:false}
   security:
     oauth2:
       resourceserver:
@@ -26,12 +35,31 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,circuitbreakers
   endpoint:
     health:
       show-details: when-authorized
       probes:
         enabled: true
+  health:
+    circuitbreakers:
+      enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      organization:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+  retry:
+    instances:
+      organization:
+        maxAttempts: 3
+        waitDuration: 2s
+        exponentialBackoffMultiplier: 2
 
 app:
   service:
@@ -40,3 +68,12 @@ app:
     environment: ${APP_ENV:local}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  services:
+    organization:
+      url: ${ORGANIZATION_SERVICE_URL:http://localhost:8082}
+  messaging:
+    exchange: ${RABBITMQ_CONSUMPTION_EXCHANGE:farmalink.consumption}
+    quota-reserved-queue: ${RABBITMQ_QUOTA_RESERVED_QUEUE:consumption.quota.reserved.q}
+    quota-rejected-queue: ${RABBITMQ_QUOTA_REJECTED_QUEUE:consumption.quota.rejected.q}
+    consumption-confirmed-queue: ${RABBITMQ_CONSUMPTION_CONFIRMED_QUEUE:consumption.confirmed.summary.q}
+    dlq-routing-key: ${RABBITMQ_SAGA_DLQ_ROUTING_KEY:consumption.saga.dlq}

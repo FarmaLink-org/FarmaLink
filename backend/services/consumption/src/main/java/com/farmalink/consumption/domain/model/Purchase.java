@@ -71,6 +71,9 @@ public class Purchase {
     }
 
     public void confirm() {
+        if (this.status == PurchaseStatus.CONFIRMED) {
+            return;
+        }
         if (this.status != PurchaseStatus.PENDING) {
             throw new IllegalStateException("Only PENDING purchases can be confirmed");
         }
@@ -79,6 +82,9 @@ public class Purchase {
     }
 
     public void reject(String reason) {
+        if (this.status == PurchaseStatus.REJECTED) {
+            return;
+        }
         if (this.status != PurchaseStatus.PENDING) {
             throw new IllegalStateException("Only PENDING purchases can be rejected");
         }
