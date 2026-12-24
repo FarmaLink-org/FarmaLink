@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { farmaLinkApi } from '../services/apiClient';
+import { setAuthToken, setUnauthorizedHandler } from '../services/httpClient';
 import { resolveAllowedModules } from '../config/modules';
 import type { LoginResult, NavSection, Scope } from '../types/farmalink';
 
@@ -27,6 +28,9 @@ interface AuthState {
   restoring: boolean;
   scope: Scope | null;
   allowedModules: NavSection[];
+  /** Mensaje para la pantalla de login (por ejemplo, sesión vencida). */
+  sessionNotice: string | null;
+  clearSessionNotice: () => void;
   signIn: (result: LoginResult) => void;
   signOut: () => Promise<void>;
 }
@@ -36,6 +40,23 @@ const AuthContext = createContext<AuthState | null>(null);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [session, setSession] = useState<LoginResult | null>(null);
   const [restoring, setRestoring] = useState<boolean>(() => readToken() !== null);
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
+
+  // El cliente HTTP manda este token en cada llamada y avisa cuando un servicio responde 401 (JWT vencido).
+  useEffect(() => {
+    setAuthToken(session?.identityUser.token ?? null);
+  }, [session]);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      writeToken(null);
+      setSession((current) => {
+        if (current) setSessionNotice('Your session has expired. Please sign in again.');
+        return null;
+      });
+    });
+    return () => setUnauthorizedHandler(null);
+  }, []);
 
   // Restaurar sesión tras recargar: SIEMPRE se valida contra Identity (no se confía en el almacenamiento).
   useEffect(() => {
@@ -44,8 +65,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let cancelled = false;
     farmaLinkApi
       .restoreSession(token)
-      .then((res) => !cancelled && setSession(res))
-      .catch(() => writeToken(null))
+      .then((res) => {
+        if (cancelled) return;
+        setAuthToken(res.identityUser.token);
+        setSession(res);
+      })
+      .catch(() => {
+        writeToken(null);
+        if (!cancelled) setSessionNotice('Your session has expired. Please sign in again.');
+      })
       .finally(() => !cancelled && setRestoring(false));
     return () => {
       cancelled = true;
@@ -54,12 +82,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signIn = useCallback((result: LoginResult) => {
     writeToken(result.identityUser.token);
+    setAuthToken(result.identityUser.token);
+    setSessionNotice(null);
     setSession(result);
   }, []);
+
+  const clearSessionNotice = useCallback(() => setSessionNotice(null), []);
 
   const signOut = useCallback(async () => {
     const token = session?.identityUser.token;
     writeToken(null);
+    setAuthToken(null);
     setSession(null);
     if (token) await farmaLinkApi.logout(token);
   }, [session]);
@@ -71,10 +104,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       restoring,
       scope: u ? { role: u.role, tenantId: u.tenantId, username: u.username, fullName: u.fullName } : null,
       allowedModules: u ? resolveAllowedModules(u.role, session?.organizationContext?.allowedModules) : [],
+      sessionNotice,
+      clearSessionNotice,
       signIn,
       signOut
     };
-  }, [session, restoring, signIn, signOut]);
+  }, [session, restoring, sessionNotice, clearSessionNotice, signIn, signOut]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
