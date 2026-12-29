@@ -21,6 +21,9 @@ import java.util.List;
 @Table(name = "consumption")
 public class ConsumptionEntity {
 
+    /** Valor de void_reason que marca una compra PENDING (el esquema no tiene ese estado). */
+    public static final String PENDING_MARKER = "STATUS:PENDING";
+
     @Id
     @Column(name = "id", length = 20, nullable = false)
     private String id;
@@ -95,7 +98,7 @@ public class ConsumptionEntity {
         };
         String reason = purchase.getVoidReason();
         if (reason == null && purchase.getStatus() == PurchaseStatus.PENDING) {
-            reason = "STATUS:PENDING";
+            reason = PENDING_MARKER;
         }
         ConsumptionEntity entity = new ConsumptionEntity(
                 purchase.getId(),
@@ -121,12 +124,12 @@ public class ConsumptionEntity {
         PurchaseStatus resolvedStatus;
         if ("VOIDED".equalsIgnoreCase(this.status)) {
             resolvedStatus = PurchaseStatus.REJECTED;
-        } else if ("STATUS:PENDING".equals(this.voidReason)) {
+        } else if (PENDING_MARKER.equals(this.voidReason)) {
             resolvedStatus = PurchaseStatus.PENDING;
         } else {
             resolvedStatus = PurchaseStatus.CONFIRMED;
         }
-        String cleanReason = "STATUS:PENDING".equals(this.voidReason) ? null : this.voidReason;
+        String cleanReason = PENDING_MARKER.equals(this.voidReason) ? null : this.voidReason;
         String normalizedPeriod = this.period != null ? this.period.trim() : null;
         List<PurchaseItem> domainItems = this.items.stream()
                 .map(ConsumptionItemEntity::toDomain)
