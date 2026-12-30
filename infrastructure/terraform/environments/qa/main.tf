@@ -32,7 +32,7 @@ locals {
     mq_instance_type     = "mq.m7g.medium"
     mq_deployment_mode   = "SINGLE_INSTANCE"
     task_cpu             = 256
-    task_memory          = 512
+    task_memory          = 1024
     desired_count        = 1
     log_retention_days   = 7
     container_insights   = false
