@@ -20,5 +20,14 @@ export const CampaignBadge: React.FC<{ status: CampaignStatus }> = ({ status }) 
 export const ConsumptionBadge: React.FC<{ status: ConsumptionStatus }> = ({ status }) =>
   status === 'VALIDATED' ? <Badge tone="ok">Validated</Badge> : <Badge tone="neutral">Voided</Badge>;
 
+export const PurchaseStatusBadge: React.FC<{ status: 'PENDING' | 'CONFIRMED' | 'REJECTED' }> = ({ status }) => {
+  if (status === 'CONFIRMED') return <Badge tone="ok">Confirmed</Badge>;
+  if (status === 'REJECTED') return <Badge tone="danger">Rejected</Badge>;
+  return <Badge tone="warn">Pending</Badge>;
+};
+
+/** Marca visible para datos que todavía vienen de src/mocks (no hay servicio real). */
+export const MockDataBadge: React.FC = () => <Badge tone="violet" dot={false}>Mock data</Badge>;
+
 export const ReconciliationBadge: React.FC<{ status: ReconciliationStatus }> = ({ status }) =>
   status === 'APPROVED' ? <Badge tone="ok">Approved</Badge> : <Badge tone="warn">Draft</Badge>;
