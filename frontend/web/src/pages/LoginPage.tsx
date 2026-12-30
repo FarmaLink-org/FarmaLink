@@ -17,7 +17,7 @@ const passwordRules: PasswordRule[] = [
 ];
 
 export const LoginPage: React.FC = () => {
-  const { signIn } = useAuth();
+  const { signIn, sessionNotice, clearSessionNotice } = useAuth();
   const [mode, setMode] = useState<Mode>('login');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -144,6 +144,7 @@ export const LoginPage: React.FC = () => {
               {password.length > 0 && !passwordIsValid && <p className="fl-password-note">Complete all requirements to enable account creation.</p>}
             </div>}
 
+            {sessionNotice && !error && <Alert tone="warn" title="Session ended" action={<Button size="sm" variant="ghost" onClick={clearSessionNotice}>Dismiss</Button>}>{sessionNotice}</Alert>}
             {error && <Alert tone="danger" title="We couldn't complete your request">{error}</Alert>}
             <Button type="submit" block loading={loading} disabled={loading || (mode === 'register' && password.length > 0 && !passwordIsValid)}>{loading ? (mode === 'login' ? 'Signing in…' : 'Creating account…') : (mode === 'login' ? 'Sign in to your workspace' : 'Create account')} <ArrowRight size={17} /></Button>
           </form>

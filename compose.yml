@@ -48,6 +48,17 @@ services:
       - SYS_ADMIN
     restart: unless-stopped
 
+  api-gateway:
+    image: nginx:1.27-alpine
+    container_name: farmalink-api-gateway
+    ports:
+      - "${API_GATEWAY_PORT:-8080}:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./infrastructure/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+
   rabbitmq:
     image: rabbitmq:4-management
     container_name: farmalink-rabbitmq
