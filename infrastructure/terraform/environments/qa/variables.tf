@@ -38,9 +38,9 @@ variable "common_tags" {
 }
 
 variable "image_tag" {
-  description = "Image tag deployed by Terraform for every service. In production (IMMUTABLE repositories) pass a tag that already exists, for example the release version."
+  description = "Image tag deployed by Terraform for every service. QA repositories are MUTABLE and the deploy workflow republishes qa-latest on every push to qa."
   type        = string
-  default     = "latest"
+  default     = "qa-latest"
 }
 
 variable "cors_allow_origins" {
