@@ -217,12 +217,13 @@ resource "aws_ecs_task_definition" "this" {
 }
 
 resource "aws_ecs_service" "this" {
-  name             = local.name
-  cluster          = local.cluster_id
-  task_definition  = aws_ecs_task_definition.this.arn
-  desired_count    = var.desired_count
-  launch_type      = "FARGATE"
-  platform_version = "LATEST"
+  name                              = local.name
+  cluster                           = local.cluster_id
+  task_definition                   = aws_ecs_task_definition.this.arn
+  desired_count                     = var.desired_count
+  health_check_grace_period_seconds = var.target_group_arn == null ? null : 300
+  launch_type                       = "FARGATE"
+  platform_version                  = "LATEST"
 
   enable_ecs_managed_tags = true
   propagate_tags          = "SERVICE"

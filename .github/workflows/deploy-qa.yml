@@ -1,4 +1,4 @@
-﻿name: Deploy FarmaLink Backend - QA
+name: Deploy FarmaLink Backend - QA
 
 on:
   push:
@@ -101,7 +101,7 @@ jobs:
   deploy-qa:
     name: Build, Test & Deploy QA (${{ matrix.service }})
     needs: plan-affected
-    if: needs.plan-affected.outputs.has_services == 'true'
+    if: needs.plan-affected.outputs.has-services == 'true'
     runs-on: ubuntu-latest
     environment: qa
     strategy:
