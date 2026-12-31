@@ -150,6 +150,18 @@ resource "aws_security_group" "alb" {
   }
 
   dynamic "ingress" {
+    for_each = var.allow_internal_alb_traffic ? [80] : []
+
+    content {
+      description = "HTTP from private subnets (service-to-service through the internal ALB)"
+      from_port   = ingress.value
+      to_port     = ingress.value
+      protocol    = "tcp"
+      cidr_blocks = var.private_subnet_cidrs
+    }
+  }
+
+  dynamic "ingress" {
     for_each = var.enable_public_alb_ingress ? [80, 443] : []
 
     content {

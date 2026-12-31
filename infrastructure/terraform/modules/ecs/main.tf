@@ -37,8 +37,10 @@ locals {
     var.create_cluster ? aws_ecs_cluster.this[0].arn : null
   )
 
-  namespace_id = var.existing_service_discovery_namespace_id != null ? var.existing_service_discovery_namespace_id : (
-    var.create_service_discovery_namespace ? aws_service_discovery_private_dns_namespace.this[0].id : null
+  namespace_id = !var.enable_service_discovery ? null : (
+    var.existing_service_discovery_namespace_id != null ? var.existing_service_discovery_namespace_id : (
+      var.create_service_discovery_namespace ? aws_service_discovery_private_dns_namespace.this[0].id : null
+    )
   )
 
   container_definition = {
@@ -166,7 +168,7 @@ resource "aws_iam_role" "task" {
 }
 
 resource "aws_service_discovery_private_dns_namespace" "this" {
-  count = var.create_service_discovery_namespace && var.existing_service_discovery_namespace_id == null ? 1 : 0
+  count = var.enable_service_discovery && var.create_service_discovery_namespace && var.existing_service_discovery_namespace_id == null ? 1 : 0
 
   name        = "${var.environment}.farmalink.internal"
   description = "Shared private service discovery namespace for FarmaLink ${var.environment}."
@@ -176,6 +178,8 @@ resource "aws_service_discovery_private_dns_namespace" "this" {
 }
 
 resource "aws_service_discovery_service" "this" {
+  count = var.enable_service_discovery ? 1 : 0
+
   name = var.service_name
 
   dns_config {
@@ -234,8 +238,12 @@ resource "aws_ecs_service" "this" {
     assign_public_ip = var.assign_public_ip
   }
 
-  service_registries {
-    registry_arn = aws_service_discovery_service.this.arn
+  dynamic "service_registries" {
+    for_each = var.enable_service_discovery ? [1] : []
+
+    content {
+      registry_arn = aws_service_discovery_service.this[0].arn
+    }
   }
 
   dynamic "load_balancer" {
@@ -261,7 +269,7 @@ resource "aws_ecs_service" "this" {
     }
 
     precondition {
-      condition     = local.namespace_id != null
+      condition     = !var.enable_service_discovery || local.namespace_id != null
       error_message = "Provide an existing Cloud Map namespace ID or enable namespace creation."
     }
 

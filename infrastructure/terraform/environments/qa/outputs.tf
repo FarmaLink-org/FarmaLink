@@ -76,9 +76,9 @@ output "ecs_service_names" {
   )
 }
 
-output "service_discovery_hosts" {
-  description = "Cloud Map host names used for service-to-service calls."
-  value       = local.service_host
+output "internal_base_url" {
+  description = "Internal ALB URL used for service-to-service calls (Cloud Map is not available in Learner Lab)."
+  value       = local.internal_base_url
 }
 
 output "rds_endpoint" {
@@ -101,14 +101,14 @@ output "db_service_secret_arns" {
   value       = module.secrets.db_service_secret_arns
 }
 
-output "rabbitmq_amqps_endpoint" {
-  description = "Amazon MQ AMQPS endpoint."
-  value       = module.mq.broker_amqps_endpoint
+output "rabbitmq_private_ip" {
+  description = "Private IP of the RabbitMQ EC2 instance (AMQP port 5672)."
+  value       = module.rabbitmq.private_ip
 }
 
-output "rabbitmq_console_url" {
-  description = "RabbitMQ management console (reachable only through the bastion)."
-  value       = module.mq.broker_console_url
+output "rabbitmq_instance_id" {
+  description = "RabbitMQ EC2 instance ID (management UI on 15672 through SSM port forwarding)."
+  value       = module.rabbitmq.instance_id
 }
 
 output "bastion_instance_id" {

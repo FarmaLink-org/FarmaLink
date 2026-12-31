@@ -32,6 +32,12 @@ variable "existing_cluster_id" {
   nullable    = true
 }
 
+variable "enable_service_discovery" {
+  description = "Register the service in AWS Cloud Map. Disable where servicediscovery:* is not allowed (AWS Academy Learner Lab)."
+  type        = bool
+  default     = true
+}
+
 variable "create_service_discovery_namespace" {
   description = "Create the shared private DNS namespace."
   type        = bool

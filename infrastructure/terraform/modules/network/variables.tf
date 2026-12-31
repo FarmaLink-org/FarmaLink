@@ -61,14 +61,20 @@ variable "db_port" {
 }
 
 variable "mq_port" {
-  description = "RabbitMQ AMQPS port."
+  description = "RabbitMQ port: 5671 (AMQPS, Amazon MQ) or 5672 (AMQP, self-managed RabbitMQ)."
   type        = number
   default     = 5671
 
   validation {
-    condition     = var.mq_port == 5671
-    error_message = "RabbitMQ AMQPS must use TCP port 5671."
+    condition     = contains([5671, 5672], var.mq_port)
+    error_message = "RabbitMQ must use TCP port 5671 (AMQPS) or 5672 (AMQP)."
   }
+}
+
+variable "allow_internal_alb_traffic" {
+  description = "Allow the private subnets to call the internal ALB on port 80 (service-to-service calls when Cloud Map is unavailable)."
+  type        = bool
+  default     = true
 }
 
 variable "enable_nat_gateway" {

@@ -63,24 +63,23 @@ locals {
     }
   }
 
-  # Cloud Map names are <service>.<environment>.farmalink.internal (ecs module).
-  service_host = {
-    for name, service in local.services :
-    name => "${name}.${var.environment}.farmalink.internal"
-  }
+  # AWS Academy Learner Lab denies servicediscovery:* (Cloud Map), so services call
+  # each other through the internal ALB (path-based routing) instead of DNS names.
+  internal_base_url = "http://${module.alb.load_balancer_dns_name}"
 
-  rabbitmq_host = split(":", trimprefix(module.mq.broker_amqps_endpoint, "amqps://"))[0]
+  # Amazon MQ (mq:CreateBroker) is denied in Learner Lab: RabbitMQ runs on EC2 (modules/rabbitmq).
+  rabbitmq_host = module.rabbitmq.private_ip
 
   common_environment = {
     APP_ENV              = var.environment
     CORS_ALLOWED_ORIGINS = join(",", var.cors_allow_origins)
-    JWT_JWK_SET_URI      = "http://${local.service_host["identity"]}:8081/.well-known/jwks.json"
+    JWT_JWK_SET_URI      = "${local.internal_base_url}/.well-known/jwks.json"
   }
 
   rabbitmq_environment = {
     RABBITMQ_HOST                  = local.rabbitmq_host
-    RABBITMQ_AMQP_PORT             = "5671"
-    SPRING_RABBITMQ_SSL_ENABLED    = "true"
+    RABBITMQ_AMQP_PORT             = "5672"
+    SPRING_RABBITMQ_SSL_ENABLED    = "false"
     RABBITMQ_LISTENER_AUTO_STARTUP = "true"
   }
 
@@ -103,7 +102,7 @@ locals {
       } : {},
       contains(["workforce", "consumption"], name) ? local.rabbitmq_environment : {},
       name == "consumption" ? {
-        ORGANIZATION_SERVICE_URL = "http://${local.service_host["organization"]}:${local.services["organization"].port}"
+        ORGANIZATION_SERVICE_URL = local.internal_base_url
       } : {}
     )
   }
@@ -159,6 +158,7 @@ module "network" {
   private_subnet_cidrs = local.profile.private_subnet_cidrs
   enable_nat_gateway   = true
   admin_ssh_cidrs      = var.admin_ssh_cidrs
+  mq_port              = 5672
   tags                 = local.common_tags
 }
 
@@ -191,19 +191,16 @@ module "rds" {
   tags                    = local.common_tags
 }
 
-module "mq" {
-  source = "../../modules/mq"
+module "rabbitmq" {
+  source = "../../modules/rabbitmq"
 
-  project_name       = local.name_slug
-  environment        = var.environment
-  subnet_ids         = [module.network.private_subnet_ids[0]]
-  security_group_ids = [module.network.data_security_group_id]
-  engine_version     = "3.13"
-  instance_type      = local.profile.mq_instance_type
-  deployment_mode    = local.profile.mq_deployment_mode
-  username           = module.secrets.rabbitmq_username
-  password           = module.secrets.rabbitmq_password
-  tags               = local.common_tags
+  project_name        = local.name_slug
+  environment         = var.environment
+  subnet_id           = module.network.private_subnet_ids[0]
+  security_group_ids  = [module.network.data_security_group_id]
+  rabbitmq_secret_arn = module.secrets.rabbitmq_secret_arn
+  instance_type       = "t3.small"
+  tags                = local.common_tags
 }
 
 module "alb" {
@@ -248,6 +245,7 @@ module "ecs_identity" {
   vpc_id                    = module.network.vpc_id
   private_subnet_ids        = module.network.private_subnet_ids
   security_group_ids        = [module.network.ecs_security_group_id]
+  enable_service_discovery  = false
   service_name              = "identity"
   container_name            = "identity-service"
   container_image           = "${module.ecr.repository_urls["identity"]}:${var.image_tag}"
@@ -268,29 +266,28 @@ module "ecs_services" {
   source   = "../../modules/ecs"
   for_each = local.other_services
 
-  project_name                            = local.name_slug
-  environment                             = var.environment
-  vpc_id                                  = module.network.vpc_id
-  create_cluster                          = false
-  existing_cluster_id                     = module.ecs_identity.cluster_id
-  create_service_discovery_namespace      = false
-  existing_service_discovery_namespace_id = module.ecs_identity.service_discovery_namespace_id
-  private_subnet_ids                      = module.network.private_subnet_ids
-  security_group_ids                      = [module.network.ecs_security_group_id]
-  service_name                            = each.key
-  container_name                          = "${each.key}-service"
-  container_image                         = "${module.ecr.repository_urls[each.key]}:${var.image_tag}"
-  container_port                          = each.value.port
-  task_cpu                                = local.profile.task_cpu
-  task_memory                             = local.profile.task_memory
-  desired_count                           = local.profile.desired_count
-  target_group_arn                        = module.alb.target_group_arns[each.key]
-  environment_variables                   = local.service_environment[each.key]
-  secrets                                 = local.service_secrets[each.key]
-  container_health_check                  = local.health_check[each.key]
-  log_retention_days                      = local.profile.log_retention_days
-  enable_container_insights               = local.profile.container_insights
-  tags                                    = local.common_tags
+  project_name              = local.name_slug
+  environment               = var.environment
+  vpc_id                    = module.network.vpc_id
+  create_cluster            = false
+  existing_cluster_id       = module.ecs_identity.cluster_id
+  enable_service_discovery  = false
+  private_subnet_ids        = module.network.private_subnet_ids
+  security_group_ids        = [module.network.ecs_security_group_id]
+  service_name              = each.key
+  container_name            = "${each.key}-service"
+  container_image           = "${module.ecr.repository_urls[each.key]}:${var.image_tag}"
+  container_port            = each.value.port
+  task_cpu                  = local.profile.task_cpu
+  task_memory               = local.profile.task_memory
+  desired_count             = local.profile.desired_count
+  target_group_arn          = module.alb.target_group_arns[each.key]
+  environment_variables     = local.service_environment[each.key]
+  secrets                   = local.service_secrets[each.key]
+  container_health_check    = local.health_check[each.key]
+  log_retention_days        = local.profile.log_retention_days
+  enable_container_insights = local.profile.container_insights
+  tags                      = local.common_tags
 }
 
 module "bastion" {

@@ -45,10 +45,10 @@ output "service_discovery_namespace_id" {
 
 output "service_discovery_arn" {
   description = "Cloud Map service ARN."
-  value       = aws_service_discovery_service.this.arn
+  value       = try(aws_service_discovery_service.this[0].arn, null)
 }
 
 output "service_discovery_dns_name" {
   description = "Internal DNS name registered by Cloud Map."
-  value       = "${var.service_name}.${var.environment}.farmalink.internal"
+  value       = var.enable_service_discovery ? "${var.service_name}.${var.environment}.farmalink.internal" : null
 }

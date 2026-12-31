@@ -16,7 +16,9 @@ resource "aws_apigatewayv2_api" "this" {
   protocol_type = "HTTP"
 
   cors_configuration {
-    allow_origins     = var.cors_allow_origins
+    # API Gateway only accepts http(s) origins; custom schemes (capacitor://, app://)
+    # are rejected with 'Invalid format for origin'.
+    allow_origins     = [for o in var.cors_allow_origins : o if can(regex("^https?://", o))]
     allow_methods     = var.cors_allow_methods
     allow_headers     = var.cors_allow_headers
     expose_headers    = var.cors_expose_headers
