@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { API_BASE_URL, getAuthToken } from '../../services/httpClient';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle, BarChart3, Bell, Handshake, Info, LayoutDashboard, LogOut, Megaphone, Menu, Package, ShieldCheck, ShoppingBag, Users, type LucideIcon
@@ -62,14 +63,14 @@ export const AppShell: React.FC = () => {
     let cancelled = false;
     const url =
       scope.role === 'COMPANY'
-        ? 'http://localhost:8082/api/v1/organizations/companies'
+        ? `${API_BASE_URL}/api/v1/organizations/companies`
         : scope.role === 'PHARMACY'
-        ? 'http://localhost:8082/api/v1/organizations/pharmacies'
+        ? `${API_BASE_URL}/api/v1/organizations/pharmacies`
         : null;
 
     if (!url) return;
 
-    fetch(url)
+    fetch(url, { headers: { Authorization: `Bearer ${getAuthToken() ?? ''}` } })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
