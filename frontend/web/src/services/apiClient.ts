@@ -6,17 +6,14 @@ import {
   ServiceHealthResponse,
   UserRole
 } from '../types/farmalink';
+import { HttpError } from './httpClient';
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
 ).replace(/\/+$/, '');
 const TIMEOUT_MS = 8000;
 
-export class HttpError extends Error {
-  constructor(message: string, public status: number) {
-    super(message);
-  }
-}
+export { HttpError };
 
 async function request(url: string, init: RequestInit = {}): Promise<Response> {
   const ctrl = new AbortController();
