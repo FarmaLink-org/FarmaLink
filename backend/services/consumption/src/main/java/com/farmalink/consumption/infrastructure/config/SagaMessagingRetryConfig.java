@@ -48,7 +48,6 @@ public class SagaMessagingRetryConfig {
         SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
         configurer.configure(factory, connectionFactory);
         factory.setAdviceChain(sagaExponentialRetryAdvice);
-        factory.setAutoStartup(false);
         return factory;
     }
 }

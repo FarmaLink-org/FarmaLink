@@ -15,6 +15,8 @@ Desktop.ini
 *.pem
 *.key
 secrets/
+!infrastructure/terraform/modules/secrets/
+!infrastructure/terraform/modules/secrets/**
 credentials/
 
 # Logs
@@ -50,6 +52,7 @@ electron-builder.yml
 *.tfstate
 *.tfstate.*
 *.tfplan
+tfplan
 crash.log
 crash.*.log
 override.tf
@@ -81,3 +84,6 @@ venv/
 # Evidencia de pruebas (FAR-43)
 reports/
 k6-summary.json
+
+# Provider locks are tracked per environment, not per reusable module
+infrastructure/terraform/modules/**/.terraform.lock.hcl
