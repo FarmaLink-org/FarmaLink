@@ -1,4 +1,4 @@
-name: Deploy FarmaLink Backend - QA
+name: Deploy FarmaLink - QA
 
 on:
   push:
@@ -52,6 +52,10 @@ jobs:
           echo "git diff files:"
           echo "$DIFF_FILES"
 
+          # A manual run deploys every service that has a Dockerfile.
+          DEPLOY_ALL="${{ github.event_name == 'workflow_dispatch' }}"
+          export AFFECTED_RAW DIFF_FILES DEPLOY_ALL
+
           MATRIX_JSON=$(node -e '
             const fs = require("fs");
             const path = require("path");
@@ -86,9 +90,12 @@ jobs:
               .filter(Boolean)
               .filter(svc => allServices.includes(svc));
 
-            const unique = [...new Set([...fromNx, ...fromDiff])];
+            const unique = process.env.DEPLOY_ALL === "true"
+              ? allServices
+              : [...new Set([...fromNx, ...fromDiff])];
             console.log(JSON.stringify(unique));
-          ') env AFFECTED_RAW="$AFFECTED_RAW" DIFF_FILES="$DIFF_FILES"
+          ')
+          echo "Services to deploy: $MATRIX_JSON"
 
           if [ "$MATRIX_JSON" = "[]" ]; then
             echo "has_services=false" >> "$GITHUB_OUTPUT"
