@@ -65,6 +65,7 @@ variable "target_groups" {
     protocol          = optional(string, "HTTP")
     health_check_path = optional(string, "/actuator/health/liveness")
     path_patterns     = optional(list(string), [])
+    priority          = optional(number)
   }))
 
   validation {

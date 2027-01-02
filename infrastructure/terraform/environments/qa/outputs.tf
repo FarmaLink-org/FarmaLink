@@ -64,7 +64,7 @@ output "public_subnet_ids" {
 }
 
 output "ecs_cluster_name" {
-  description = "ECS cluster shared by the four services."
+  description = "ECS cluster shared by the backend services."
   value       = module.ecs_identity.cluster_id
 }
 
@@ -124,4 +124,14 @@ output "bastion_ssm_session_command" {
 output "bastion_db_port_forward_command" {
   description = "Command to reach RDS from your computer through the bastion."
   value       = module.bastion.db_port_forward_command
+}
+
+output "web_bucket_name" {
+  description = "Bucket that hosts the web app."
+  value       = module.web.bucket_name
+}
+
+output "web_url" {
+  description = "Public URL of the web app."
+  value       = module.web.website_url
 }
