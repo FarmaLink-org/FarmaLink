@@ -43,23 +43,33 @@ locals {
 
   availability_zones = ["${var.aws_region}a", "${var.aws_region}b"]
 
-  # Real ports, API paths and database names of the four backend services.
+  # Real ports, API paths and database names of the backend services.
+  # ALB rule priorities are fixed so adding a service never renumbers the existing rules.
   services = {
     identity = {
       port          = 8081
       path_patterns = []
+      priority      = null
     }
     organization = {
       port          = 8082
+      priority      = 11
       path_patterns = ["/api/v1/organizations", "/api/v1/organizations/*"]
     }
     workforce = {
       port          = 8083
+      priority      = 12
       path_patterns = ["/api/v1/workforce", "/api/v1/workforce/*"]
     }
     consumption = {
       port          = 8084
+      priority      = 10
       path_patterns = ["/api/v1/consumption", "/api/v1/consumption/*"]
+    }
+    catalog = {
+      port          = 8085
+      priority      = 13
+      path_patterns = ["/api/v1/catalog", "/api/v1/catalog/*"]
     }
   }
 
@@ -104,6 +114,10 @@ locals {
         AD_URL     = var.ad_url
       } : {},
       contains(["workforce", "consumption"], name) ? local.rabbitmq_environment : {},
+      # Test data (same as local) is loaded only in QA, never in production.
+      name == "catalog" && var.environment == "qa" ? {
+        CATALOG_DATA_LOCATIONS = "optional:classpath:db/demo-data.sql"
+      } : {},
       name == "consumption" ? {
         ORGANIZATION_SERVICE_URL = local.internal_base_url
       } : {}
@@ -166,6 +180,7 @@ module "network" {
   public_subnet_cidrs  = local.profile.public_subnet_cidrs
   private_subnet_cidrs = local.profile.private_subnet_cidrs
   enable_nat_gateway   = true
+  app_ports            = [for service in local.services : service.port]
   admin_ssh_cidrs      = var.admin_ssh_cidrs
   mq_port              = 5672
   tags                 = local.common_tags
@@ -177,6 +192,7 @@ module "secrets" {
   project_name            = local.name_slug
   environment             = var.environment
   secret_names            = ["directory-bind"]
+  database_services       = keys(local.services)
   recovery_window_in_days = local.profile.secret_recovery_days
   tags                    = local.common_tags
 }
@@ -227,6 +243,7 @@ module "alb" {
     for name, service in local.services : name => {
       port          = service.port
       path_patterns = service.path_patterns
+      priority      = service.priority
     }
   }
 }

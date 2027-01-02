@@ -64,7 +64,7 @@ output "public_subnet_ids" {
 }
 
 output "ecs_cluster_name" {
-  description = "ECS cluster shared by the four services."
+  description = "ECS cluster shared by the backend services."
   value       = module.ecs_identity.cluster_id
 }
 

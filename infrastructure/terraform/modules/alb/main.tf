@@ -91,7 +91,7 @@ resource "aws_lb_listener_rule" "paths" {
   for_each = local.additional_target_groups
 
   listener_arn = aws_lb_listener.http.arn
-  priority     = index(sort(keys(local.additional_target_groups)), each.key) + 10
+  priority     = coalesce(each.value.priority, index(sort(keys(local.additional_target_groups)), each.key) + 10)
 
   action {
     type             = "forward"
