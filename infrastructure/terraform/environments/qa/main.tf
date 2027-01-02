@@ -70,9 +70,12 @@ locals {
   # Amazon MQ (mq:CreateBroker) is denied in Learner Lab: RabbitMQ runs on EC2 (modules/rabbitmq).
   rabbitmq_host = module.rabbitmq.private_ip
 
+  # Local clients plus the web app published on S3.
+  cors_origins = concat(var.cors_allow_origins, [module.web.website_url])
+
   common_environment = {
     APP_ENV              = var.environment
-    CORS_ALLOWED_ORIGINS = join(",", var.cors_allow_origins)
+    CORS_ALLOWED_ORIGINS = join(",", local.cors_origins)
     JWT_JWK_SET_URI      = "${local.internal_base_url}/.well-known/jwks.json"
   }
 
@@ -146,6 +149,12 @@ module "ecr" {
   image_tag_mutability = "MUTABLE"
   max_image_count      = 10
   common_tags          = local.common_tags
+}
+
+module "web" {
+  source = "../../modules/web"
+
+  bucket_name = "${local.name_slug}-${var.environment}-web-${var.aws_account_id}"
 }
 
 module "network" {
@@ -230,7 +239,7 @@ module "apigw" {
   private_subnet_ids     = module.network.private_subnet_ids
   security_group_ids     = [module.network.apigw_security_group_id]
   alb_listener_arn       = module.alb.http_listener_arn
-  cors_allow_origins     = var.cors_allow_origins
+  cors_allow_origins     = local.cors_origins
   throttling_rate_limit  = local.profile.api_rate_limit
   throttling_burst_limit = local.profile.api_burst_limit
   tags                   = local.common_tags

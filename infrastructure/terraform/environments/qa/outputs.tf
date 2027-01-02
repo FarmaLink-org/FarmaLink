@@ -125,3 +125,13 @@ output "bastion_db_port_forward_command" {
   description = "Command to reach RDS from your computer through the bastion."
   value       = module.bastion.db_port_forward_command
 }
+
+output "web_bucket_name" {
+  description = "Bucket that hosts the web app."
+  value       = module.web.bucket_name
+}
+
+output "web_url" {
+  description = "Public URL of the web app."
+  value       = module.web.website_url
+}
