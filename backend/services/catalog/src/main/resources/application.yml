@@ -1,0 +1,48 @@
+server:
+  port: ${SERVER_PORT:8085}
+
+spring:
+  application:
+    name: catalog-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/farmalink_catalog}
+    username: ${SPRING_DATASOURCE_USERNAME:farmalink}
+    password: ${SPRING_DATASOURCE_PASSWORD:farmalink}
+  sql:
+    init:
+      # El esquema es idempotente y se aplica al arrancar; los datos de prueba solo si se configuran (QA).
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:db/schema.sql
+      data-locations: ${CATALOG_DATA_LOCATIONS:optional:classpath:db/none.sql}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: public
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+
+app:
+  service:
+    name: ${SPRING_APPLICATION_NAME:catalog-service}
+    version: ${APP_VERSION:0.1.0-SNAPSHOT}
+    environment: ${APP_ENV:local}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}

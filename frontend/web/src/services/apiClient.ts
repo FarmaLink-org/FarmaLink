@@ -57,7 +57,8 @@ async function registerOrganizationSession(
   try {
     const orgRes = await request(`${API_BASE_URL}/api/v1/organizations/auth/session`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      // Organization exige el JWT que entrega Identity al iniciar sesión.
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
       body: JSON.stringify({ username: user.username, role: user.role, tenantId: user.tenantId })
     });
     return orgRes.ok ? ((await orgRes.json()) as OrganizationSessionContext) : null;
