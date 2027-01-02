@@ -1,7 +1,7 @@
 -- Base de datos: farmalink_catalog (microservicio catalog)
 CREATE TABLE IF NOT EXISTS product (
   id                    VARCHAR(20) PRIMARY KEY,
-  pharmacy_id           VARCHAR(20) NOT NULL,
+  pharmacy_id           VARCHAR(36) NOT NULL,
   sku                   VARCHAR(20) NOT NULL,
   name                  VARCHAR(160) NOT NULL,
   category              VARCHAR(60) NOT NULL,
